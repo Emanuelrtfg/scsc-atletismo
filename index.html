@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santacruzense · Atletismo · Resultados</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+    --txt:#e8eaef; --mut:#8b92a1; --acc:#2fb36d; --acc2:#f2c94c; --f:#e07bb0; --m:#5b8def;
+    --gold:#f2c94c; --silver:#c0c6d0; --bronze:#d08a52; --live:#ff4d4f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{display:flex;align-items:center;gap:16px;padding:14px 24px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:10px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+  header h1{font-size:18px;margin:0}
+  header .sub{color:var(--mut);font-size:12px}
+  .live{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--mut)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--live);animation:pulse 1.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,77,79,.6)}70%{box-shadow:0 0 0 8px rgba(255,77,79,0)}100%{box-shadow:0 0 0 0 rgba(255,77,79,0)}}
+  button,select,input{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  button{cursor:pointer}
+  button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+  button.danger{color:var(--live)}
+  main{padding:20px 24px;display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kpi{grid-column:span 3}
+  .kpi .v{font-size:30px;font-weight:700}
+  .kpi .l{color:var(--mut);font-size:12px}
+  .filters{grid-column:span 12;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .filters label{color:var(--mut);font-size:12px}
+  .comps{grid-column:span 4}
+  .detail{grid-column:span 8}
+  .season{grid-column:span 7}
+  .team{grid-column:span 5}
+  .list{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto}
+  .it{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border-radius:8px;background:var(--panel2);cursor:pointer;border:1px solid transparent}
+  .it:hover{border-color:var(--line)}
+  .it.sel{border-color:var(--acc)}
+  .it .n{font-weight:600}
+  .it .m{color:var(--mut);font-size:12px}
+  .badge{font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--panel2);color:var(--mut)}
+  .bF{background:rgba(224,123,176,.15);color:var(--f)} .bM{background:rgba(91,141,239,.15);color:var(--m)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pos{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 4px;border-radius:12px;font-weight:700;font-size:12px;background:var(--panel2)}
+  .p1{background:var(--gold);color:#111}.p2{background:var(--silver);color:#111}.p3{background:var(--bronze);color:#111}
+  .small{font-size:11px;color:var(--mut)}
+  .teams{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .tbox{flex:1;min-width:140px;background:var(--panel2);border-radius:10px;padding:10px 12px}
+  .tbox .v{font-size:22px;font-weight:700}
+  .chart{display:flex;flex-direction:column;gap:8px}
+  .crow{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center}
+  .crow .lbl{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .bars{display:flex;flex-direction:column;gap:3px}
+  .crow .b{height:12px;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;font-size:10px;font-weight:700;color:#111;min-width:22px}
+  .empty{color:var(--mut);padding:20px;text-align:center}
+  dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:12px;width:min(640px,94vw)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  .form{display:grid;gap:12px}
+  .form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+  .row{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+  .drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--mut);cursor:pointer}
+  .drop.over{border-color:var(--acc);color:var(--txt)}
+  .preview{max-height:220px;overflow:auto;font-size:12px}
+  .msg{font-size:12px;color:var(--acc2)}
+  .legend{display:flex;gap:12px;font-size:11px;color:var(--mut)} .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  @media (max-width:1000px){.kpi{grid-column:span 6}.comps,.detail,.season,.team{grid-column:span 12}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">SCSC</div>
+  <div>
+    <h1>Santacruzense · Atletismo</h1>
+    <div class="sub">Resultados dos nossos atletas nas provas da época</div>
+  </div>
+  <div class="live"><span class="dot"></span> AO VIVO · atualizado <b id="updated">--:--:--</b></div>
+  <button class="primary" id="btnAdmin">⬆ Importar resultados (PDF)</button>
+</header>
+
+<main>
+  <div class="card kpi"><div class="l">Competições</div><div class="v" id="kComp">0</div></div>
+  <div class="card kpi"><div class="l">Atletas SCSC</div><div class="v" id="kAtl">0</div></div>
+  <div class="card kpi"><div class="l">Participações</div><div class="v" id="kPart">0</div></div>
+  <div class="card kpi"><div class="l">Pódios de escalão</div><div class="v" id="kPod">0</div></div>
+
+  <div class="card filters">
+    <label>Género <select id="fGen"><option value="">Todos</option><option value="F">Femininos</option><option value="M">Masculinos</option></select></label>
+    <label>Escalão <select id="fEsc"></select></label>
+    <label>Pesquisar <input id="fTxt" placeholder="Nome do atleta"></label>
+  </div>
+
+  <section class="card comps">
+    <h2>Competições</h2>
+    <div class="list" id="compList"></div>
+  </section>
+
+  <section class="card detail">
+    <h2 id="detTitle">Resultados</h2>
+    <div id="detTeams"></div>
+    <div id="detBody"></div>
+  </section>
+
+  <section class="card season">
+    <h2>Ranking da época · atletas SCSC</h2>
+    <div id="season"></div>
+  </section>
+
+  <section class="card team">
+    <h2>Classificação coletiva por prova</h2>
+    <div class="legend"><span><i style="background:var(--f)"></i>Femininos</span><span><i style="background:var(--m)"></i>Masculinos</span><span>barra maior = melhor lugar</span></div>
+    <div class="chart" id="teamChart" style="margin-top:10px"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" class="form" id="frm">
+    <h3 style="margin:0">Importar resultados</h3>
+    <div class="drop" id="drop">Arrasta para aqui o PDF de resultados<br><span class="small">ou clica para escolher (formato da Associação de Atletismo da Madeira)</span></div>
+    <input type="file" id="pdfIn" accept="application/pdf" hidden>
+    <div id="parseMsg" class="msg"></div>
+    <div id="parseForm" hidden>
+      <div class="row">
+        <label>Nome da competição <input id="cNome"></label>
+        <label>Data <input id="cData" type="date"></label>
+      </div>
+      <div class="preview" id="parsePrev"></div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%">
+    <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="btnExport" title="Descarrega dados.json para publicar">Exportar dados.json</button>
+        <button type="button" id="btnImport">Importar JSON</button>
+        <button type="button" class="danger" id="btnDelete" title="Apaga a competição selecionada">Apagar competição</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button value="cancel" formnovalidate>Fechar</button>
+        <button class="primary" id="btnSave" value="ok" disabled>Guardar</button>
+      </div>
+    </div>
+    <input type="file" id="jsonIn" accept="application/json" hidden>
+  </form>
+</dialog>
+
+<script type="module">
+/* ===================== CONFIGURAÇÃO ===================== */
+const CLUBES = ["SCSC"];            // código(s) do Santacruzense nos PDFs
+const KEY = "scsc-atletismo-v2";
+const DADOS_URL = "dados.json";     // ficheiro publicado junto ao HTML (para todos verem o mesmo)
+const REFRESH_S = 60;               // de quanto em quanto tempo os visitantes recarregam os dados
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+
+/* ===================== ESTADO ===================== */
+const empty = ()=>({updated:0, comps:[]});
+let db = loadLocal() || empty();
+let sel = null;          // id da competição selecionada (null = mais recente)
+let pending = null;      // resultado do último PDF lido
+
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch{ return null; } }
+function save(){ db.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(db)); bc?.postMessage("upd"); render(); }
+const bc = "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
+bc && (bc.onmessage = ()=>{ db = loadLocal() || db; render(); });
+
+// Dados publicados: quem abre a página vê sempre a versão mais recente de dados.json
+async function pullShared(){
+  try{
+    const r = await fetch(DADOS_URL+"?t="+Date.now(), {cache:"no-store"});
+    if(!r.ok) return;
+    const remote = await r.json();
+    if(remote?.comps && (remote.updated||0) > (db.updated||0)){ db = remote; localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+  }catch{}
+}
+
+/* ===================== UTILITÁRIOS ===================== */
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const secs = t=>{ if(!t||!/\d/.test(t)) return Infinity; return t.split(":").reduce((a,x)=>a*60+ +x,0); };
+const fmtT = t=>t ? t.replace(/^0:/,"") : "–";
+const fmtD = d=>d ? new Date(d+"T12:00").toLocaleDateString("pt-PT",{day:"2-digit",month:"short",year:"numeric"}) : "";
+const posCls = p=>p>=1&&p<=3 ? "p"+p : "";
+const escNome = e=>({"s18":"Sub-18","s20":"Sub-20","s23":"Sub-23","s16":"Sub-16","s14":"Sub-14"}[e.toLowerCase()]||e.replace(/^V /,"Vet. "));
+const MESES = {janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+
+/* ===================== LEITURA DO PDF ===================== */
+async function pdfPages(file){
+  const pdfjs = await import(PDFJS+"pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS+"pdf.worker.min.mjs";
+  const doc = await pdfjs.getDocument({data: await file.arrayBuffer()}).promise;
+  const pages = [];
+  for(let i=1;i<=doc.numPages;i++){
+    const page = await doc.getPage(i);
+    const W = page.getViewport({scale:1}).width;
+    const tc = await page.getTextContent();
+    const rows = [];
+    for(const it of tc.items){
+      if(!it.str.trim()) continue;
+      const y = it.transform[5], x = it.transform[4];
+      let r = rows.find(r=>Math.abs(r.y-y)<2.5);
+      if(!r) rows.push(r={y,items:[]});
+      r.items.push({x,s:it.str});
+    }
+    rows.sort((a,b)=>b.y-a.y);
+    // cada linha: texto + posição horizontal do início (0 = esquerda, 1 = direita)
+    pages.push(rows.map(r=>{ r.items.sort((a,b)=>a.x-b.x);
+      const j = a=>a.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
+      return {t:j(r.items), left:j(r.items.filter(i=>i.x<W/2)), right:j(r.items.filter(i=>i.x>=W/2))}; }));
+  }
+  return pages;
+}
+
+const ESC = "(s\\d{2}|S\\d{2}|Sub ?\\d{2}|S[ée]nior|V ?\\d{2})";
+const T = "(\\d{1,2}:\\d{2}:\\d{2}(?:[.,]\\d+)?|DNF|DQ|DNS)";
+const RE_MAIN = new RegExp(`^(\\d+)º (\\d+)º (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: ${T})?(?: (\\d{1,2}:\\d{2}))?$`);
+const RE_ESC  = new RegExp(`^(\\d+)ª (\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}`);
+const RE_TEAM = /(\d+)º (\S+) (\d+) pts/g;
+
+function parseResults(pages, fileName){
+  const isClub = c=>CLUBES.includes(c.toUpperCase());
+  const ath = new Map();               // dorsal -> atleta SCSC
+  const total = {F:0,M:0};
+  const team = {F:[],M:[]};
+  const lineCount = {};
+  let dataTxt = null;
+
+  for(const pg of pages){
+    const lines = pg.map(l=>l.t);
+    const txt = lines.join("\n");
+    const gen = /FEMININ/i.test(txt) && !/MASCULIN/i.test(txt) ? "F" : /MASCULIN/i.test(txt) && !/FEMININ/i.test(txt) ? "M" : null;
+    const isTeamPage = /COLETIV/i.test(txt);
+    for(const [li,l] of lines.entries()){
+      lineCount[l] = (lineCount[l]||0)+1;
+      if(!dataTxt){ const m = l.match(/(\d{1,2}) de ([a-zç]+) de (\d{4})/i); if(m && MESES[m[2].toLowerCase()]) dataTxt = `${m[3]}-${String(MESES[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+      let m;
+      if((m = l.match(RE_MAIN)) && gen){
+        total[gen]++;
+        if(isClub(m[8])){
+          ath.set(m[3], {...(ath.get(m[3])||{}), dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen,
+            posGen:+m[1], posGeral:+m[2], tempo:m[9], tempoReal:m[10]||"", ritmo:m[11]||""});
+        }
+      } else if((m = l.match(RE_ESC)) && isClub(m[8])){
+        const a = ath.get(m[3]) || {dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen, tempo:m[9]};
+        a.posEsc = +m[1]; ath.set(m[3], a);
+      } else if(isTeamPage && RE_TEAM.test(l)){
+        RE_TEAM.lastIndex = 0;
+        // Coletiva: coluna da esquerda = Femininos, da direita = Masculinos
+        for(const [g,side] of [["F","left"],["M","right"]])
+          for(const x of pg[li][side].matchAll(RE_TEAM)) team[g].push({pos:+x[1], clube:x[2], pts:+x[3]});
+      }
+    }
+  }
+  // nome: linha que se repete em quase todas as páginas e parece um título
+  const nome = Object.entries(lineCount)
+    .filter(([l,n])=>n>=Math.max(2,pages.length*.5) && l.length>=12 && /[a-z]/.test(l) && !/^\d|Classif|Resultados|Impresso|Pág|_{4}|Notas|Dorsal| de \w+ de \d{4}/i.test(l))
+    .sort((a,b)=>b[1]-a[1])[0]?.[0] || fileName.replace(/\.pdf$/i,"").replace(/[_-]+/g," ");
+  const coletiva = {};
+  for(const g of ["F","M"]){
+    const me = team[g].find(p=>isClub(p.clube));
+    coletiva[g] = {pos: me?.pos ?? null, pts: me?.pts ?? null, equipas: team[g].length};
+  }
+  return {nome, data:dataTxt || new Date().toISOString().slice(0,10), total, coletiva,
+          atletas:[...ath.values()].filter(a=>a.posGen).sort((a,b)=>a.gen.localeCompare(b.gen)||a.posGen-b.posGen), ficheiro:fileName};
+}
+
+async function handlePdf(file){
+  $("parseMsg").textContent = "A ler "+file.name+"…"; $("parseForm").hidden = true; $("btnSave").disabled = true;
+  try{
+    const res = parseResults(await pdfPages(file), file.name);
+    if(!res.total.F && !res.total.M) throw new Error("Não encontrei linhas de resultados neste PDF.");
+    pending = res;
+    $("cNome").value = res.nome; $("cData").value = res.data;
+    $("parseMsg").textContent = `Lidos ${res.total.F+res.total.M} classificados (${res.total.F} F · ${res.total.M} M). Atletas SCSC: ${res.atletas.length}.`
+      + (res.coletiva.F.pos||res.coletiva.M.pos ? ` Coletiva: ${res.coletiva.F.pos?res.coletiva.F.pos+".º F ":""}${res.coletiva.M.pos?res.coletiva.M.pos+".º M":""}` : "");
+    $("parsePrev").innerHTML = res.atletas.length ? `<table><tr><th>Atleta</th><th>Escalão</th><th class="num">Pos.</th><th class="num">Escalão</th><th class="num">Tempo</th></tr>${
+      res.atletas.map(a=>`<tr><td>${esc(a.nome)} <span class="badge b${a.gen}">${a.gen}</span></td><td>${esc(escNome(a.esc))}</td><td class="num">${a.posGen}.º</td><td class="num">${a.posEsc?a.posEsc+".º":"–"}</td><td class="num">${esc(fmtT(a.tempo))}</td></tr>`).join("")}</table>`
+      : `<div class="empty">Nenhum atleta ${CLUBES.join("/")} neste PDF.</div>`;
+    $("parseForm").hidden = false; $("btnSave").disabled = false;
+  }catch(e){ console.error(e); $("parseMsg").textContent = "Erro: "+(e.message||e); pending = null; }
+}
+
+/* ===================== RENDER ===================== */
+function filtered(atletas){
+  const g=$("fGen").value, e=$("fEsc").value, t=$("fTxt").value.trim().toLowerCase();
+  return atletas.filter(a=>(!g||a.gen===g)&&(!e||a.esc===e)&&(!t||a.nome.toLowerCase().includes(t)));
+}
+
+function render(){
+  $("updated").textContent = new Date().toLocaleTimeString("pt-PT");
+  const comps = [...db.comps].sort((a,b)=>b.data.localeCompare(a.data));
+  if(!comps.find(c=>c.id===sel)) sel = comps[0]?.id ?? null;
+
+  // escalões disponíveis
+  const escs = [...new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)))].sort(), cur=$("fEsc").value;
+  $("fEsc").innerHTML = `<option value="">Todos</option>`+escs.map(x=>`<option value="${esc(x)}" ${x===cur?"selected":""}>${esc(escNome(x))}</option>`).join("");
+
+  // ---- agregação da época ----
+  const season = new Map(); let part=0, pod=0;
+  for(const c of comps) for(const a of filtered(c.atletas)){
+    part++; if(a.posEsc && a.posEsc<=3) pod++;
+    const k = a.nome+"|"+a.gen;
+    const s = season.get(k) || {nome:a.nome, gen:a.gen, esc:a.esc, n:0, pod:0, ouro:0, melhorEsc:Infinity, melhorGen:Infinity};
+    s.n++; s.esc=a.esc;
+    if(a.posEsc){ if(a.posEsc<=3) s.pod++; if(a.posEsc===1) s.ouro++; s.melhorEsc=Math.min(s.melhorEsc,a.posEsc); }
+    s.melhorGen=Math.min(s.melhorGen,a.posGen);
+    season.set(k,s);
+  }
+  $("kComp").textContent = comps.length;
+  $("kAtl").textContent = season.size;
+  $("kPart").textContent = part;
+  $("kPod").textContent = pod;
+
+  // ---- lista de competições ----
+  $("compList").innerHTML = comps.map(c=>`
+    <div class="it ${c.id===sel?"sel":""}" data-id="${c.id}">
+      <div><div class="n">${esc(c.nome)}</div><div class="m">${fmtD(c.data)} · ${c.atletas.length} atleta(s) SCSC</div></div>
+      <div style="display:flex;gap:4px">${c.coletiva.F.pos?`<span class="badge bF">${c.coletiva.F.pos}.º F</span>`:""}${c.coletiva.M.pos?`<span class="badge bM">${c.coletiva.M.pos}.º M</span>`:""}</div>
+    </div>`).join("") || `<div class="empty">Ainda sem competições.<br>Clica em <b>Importar resultados</b> e escolhe o PDF.</div>`;
+
+  // ---- detalhe da competição ----
+  const c = comps.find(x=>x.id===sel);
+  if(c){
+    $("detTitle").innerHTML = `${esc(c.nome)} <span class="badge">${fmtD(c.data)}</span>`;
+    $("detTeams").innerHTML = `<div class="teams">${["F","M"].map(g=>`
+      <div class="tbox"><div class="small">Coletiva ${g==="F"?"femininos":"masculinos"}</div>
+      <div class="v" style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos? c.coletiva[g].pos+".º":"–"}</div>
+      <div class="small">${c.coletiva[g].pos? `${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas` : "sem classificação coletiva"}</div></div>`).join("")}
+      <div class="tbox"><div class="small">Classificados na prova</div><div class="v">${c.total.F+c.total.M}</div><div class="small">${c.total.F} F · ${c.total.M} M</div></div></div>`;
+    const rows = filtered(c.atletas);
+    $("detBody").innerHTML = rows.length ? `<table><thead><tr><th>Atleta</th><th>Escalão</th><th class="num">Pos. escalão</th><th class="num">Pos. género</th><th class="num">Geral</th><th class="num">Tempo</th><th class="num">Ritmo/km</th></tr></thead><tbody>${
+      rows.map(a=>`<tr><td>${esc(a.nome)} <span class="badge b${a.gen}">${a.gen}</span><div class="small">dorsal ${esc(a.dorsal)}</div></td>
+        <td>${esc(escNome(a.esc))}</td>
+        <td class="num"><span class="pos ${posCls(a.posEsc)}">${a.posEsc?a.posEsc+".º":"–"}</span></td>
+        <td class="num">${a.posGen}.º <span class="small">/ ${c.total[a.gen]}</span></td>
+        <td class="num">${a.posGeral}.º</td>
+        <td class="num"><b>${esc(fmtT(a.tempo))}</b></td><td class="num">${esc(a.ritmo||"–")}</td></tr>`).join("")
+    }</tbody></table>` : `<div class="empty">Sem atletas para estes filtros</div>`;
+  } else { $("detTitle").textContent="Resultados"; $("detTeams").innerHTML=""; $("detBody").innerHTML=""; }
+
+  // ---- ranking da época ----
+  const sArr = [...season.values()].sort((a,b)=>b.pod-a.pod||b.ouro-a.ouro||b.n-a.n||a.melhorEsc-b.melhorEsc);
+  $("season").innerHTML = sArr.length ? `<table><thead><tr><th>#</th><th>Atleta</th><th>Escalão</th><th class="num">Provas</th><th class="num">1.º lugar</th><th class="num">Pódios</th><th class="num">Melhor escalão</th></tr></thead><tbody>${
+    sArr.map((s,i)=>`<tr><td><span class="pos ${posCls(i+1)}">${i+1}</span></td><td>${esc(s.nome)} <span class="badge b${s.gen}">${s.gen}</span></td>
+      <td>${esc(escNome(s.esc))}</td><td class="num">${s.n}</td><td class="num">${s.ouro}</td><td class="num"><b>${s.pod}</b></td>
+      <td class="num">${isFinite(s.melhorEsc)?s.melhorEsc+".º":"–"}</td></tr>`).join("")
+  }</tbody></table><div class="small" style="margin-top:8px">Ordenado por pódios de escalão, depois vitórias, depois número de provas.</div>` : `<div class="empty">Sem dados</div>`;
+
+  // ---- coletiva por prova (barra maior = melhor lugar) ----
+  const bar = (r,g)=> r.pos ? `<div class="b" style="width:${Math.max(8,(1-(r.pos-1)/Math.max(1,r.equipas))*100)}%;background:var(--${g})">${r.pos}.º</div>` : "";
+  $("teamChart").innerHTML = [...comps].reverse().map(c=>`
+    <div class="crow"><div class="lbl" title="${esc(c.nome)}">${fmtD(c.data)}<br><span class="small">${esc(c.nome)}</span></div>
+    <div class="bars">${bar(c.coletiva.F,"f")}${bar(c.coletiva.M,"m")}${!c.coletiva.F.pos&&!c.coletiva.M.pos?'<span class="small">sem coletiva</span>':""}</div></div>`).join("")
+    || `<div class="empty">Sem dados</div>`;
+}
+
+/* ===================== INTERAÇÃO ===================== */
+$("compList").onclick = e=>{ const d=e.target.closest(".it"); if(d){ sel=d.dataset.id; render(); } };
+["fGen","fEsc"].forEach(id=>$(id).onchange=render);
+$("fTxt").oninput = render;
+
+$("btnAdmin").onclick = ()=>{ pending=null; $("parseMsg").textContent=""; $("parseForm").hidden=true; $("btnSave").disabled=true; $("dlg").showModal(); };
+const drop = $("drop");
+drop.onclick = ()=>$("pdfIn").click();
+$("pdfIn").onchange = e=>{ const f=e.target.files[0]; if(f) handlePdf(f); e.target.value=""; };
+drop.ondragover = e=>{ e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = ()=>drop.classList.remove("over");
+drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) handlePdf(f); };
+
+$("frm").onsubmit = ev=>{
+  if(ev.submitter?.value!=="ok" || !pending) return;
+  const comp = {...pending, nome:$("cNome").value.trim()||pending.nome, data:$("cData").value||pending.data};
+  // Reimportar a mesma prova (mesmo nome e data) substitui a anterior — útil para versões v2, v3 do PDF
+  const i = db.comps.findIndex(c=>c.nome===comp.nome && c.data===comp.data);
+  comp.id = i>=0 ? db.comps[i].id : crypto.randomUUID();
+  if(i>=0) db.comps[i]=comp; else db.comps.push(comp);
+  sel = comp.id; pending = null;
+  save();
+};
+$("btnDelete").onclick = ()=>{
+  const c = db.comps.find(x=>x.id===sel); if(!c) return;
+  if(confirm(`Apagar "${c.nome}" (${fmtD(c.data)})?`)){ db.comps = db.comps.filter(x=>x.id!==sel); sel=null; save(); }
+};
+$("btnExport").onclick = ()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:"application/json"}));
+  a.download="dados.json"; a.click();
+};
+$("btnImport").onclick = ()=>$("jsonIn").click();
+$("jsonIn").onchange = async e=>{
+  try{ const d = JSON.parse(await e.target.files[0].text()); if(!Array.isArray(d.comps)) throw 0; db=d; save(); }catch{ alert("Ficheiro inválido"); }
+};
+
+render();
+pullShared();
+setInterval(pullShared, REFRESH_S*1000);
+setInterval(()=>{ $("updated").textContent=new Date().toLocaleTimeString("pt-PT"); }, 1000);
+</script>
+</body>
+</html>

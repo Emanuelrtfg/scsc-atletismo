@@ -655,9 +655,8 @@ function renderNext(){
   if(!nx){ el.style.display = ps.length ? "" : "none"; el.innerHTML = `<div class="t">Calendário<b>Ver provas</b></div>`; return; }
   el.style.display = "";
   const dd = dDate(nx.data), dias = Math.round((dd - dDate(hojeISO()))/864e5);
-  const quando = dias===0 ? "Hoje" : dias===1 ? "Amanhã" : `Daqui a ${dias} dias`;
   el.innerHTML = `<div class="d"><small>${dd.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}</small><b>${dd.getDate()}</b></div>
-    <div class="t">Próxima prova · ${quando}<b>${esc(nx.nome)}</b>${esc(dd.toLocaleDateString("pt-PT",{weekday:"long"}))}${nx.hora?` · ${esc(nx.hora)}`:""} · ${esc(nx.km)}${nx.coletiva?" · coletiva":""}</div>
+    <div class="t">Próxima prova<b>${esc(nx.nome)}</b>${esc(dd.toLocaleDateString("pt-PT",{weekday:"long"}))}${nx.hora?` · ${esc(nx.hora)}`:""} · ${esc(nx.km)}${nx.coletiva?" · coletiva":""}</div>
     <div class="cd" id="cd"></div>`;
   // alvo da contagem: hora de partida se conhecida (campo "hora", ex. "10:00"), senão o início do dia da prova
   const [hh,mm] = /^\d{1,2}:\d{2}$/.test(nx.hora||"") ? nx.hora.split(":").map(Number) : [0,0];

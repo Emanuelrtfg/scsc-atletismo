@@ -686,7 +686,7 @@ function athRow(r, posShown, sub, bigSub, g){
 
 function renderCirc(){
   const C = db.circuito;
-  if(!C){ return `<div class="ghead"><div class="k">Destaque</div><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
+  if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
   let html = `<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
     <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver as regras</a></p></div>
     <div class="tabs" id="ctabs" style="margin-top:14px">

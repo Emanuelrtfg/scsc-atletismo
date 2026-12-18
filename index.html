@@ -164,7 +164,6 @@
     <button class="chip" data-g="M"><i style="background:var(--m)"></i>Masculinos</button>
   </div>
   <div class="chips" id="escChips" style="margin-top:10px"></div>
-  <div class="stats" id="stats"></div>
 </div></section>
 
 <main class="wrap">
@@ -567,19 +566,6 @@ function render(){
   const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
   $("escChips").innerHTML = escArr.length>1 ? [["","Todos os escalões"],...escArr.map(e=>[e,escNome(e)])].map(([v,l])=>
     `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
-
-  // números do topo: vêm da classificação geral
-  const indAll = ["F","M"].flatMap(g=>(C?.[g]?.ind?.rows||[]).filter(r=>r.scsc).map(r=>({...r,g})));
-  const best = indAll.sort((a,b)=>a.pos-b.pos)[0];
-  const col = g=>C?.[g]?.col?.rows.find(r=>r.scsc);
-  const escPod = ["F","M"].flatMap(g=>(C?.[g]?.esc?.rows||[]).filter(r=>r.scsc&&r.pos<=3)).length;
-  $("stats").innerHTML = [
-    [col("F")?col("F").pos+".º":"–","Coletiva femininos"],
-    [col("M")?col("M").pos+".º":"–","Coletiva masculinos"],
-    [indAll.length,"Atletas na geral"],
-    [best?ord(best.pos,best.g)+" "+best.g:"–","Melhor individual"],
-    [escPod,"Pódios por escalão"],
-  ].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join("");
 
   $("circBox").innerHTML = renderCirc();
   $("provasBox").innerHTML = renderProvas(comps);

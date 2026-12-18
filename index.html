@@ -116,6 +116,13 @@
   .medal.m2{background:radial-gradient(circle at 35% 30%,#eef1f4,var(--silver));color:#3b444d}
   .medal.m3{background:radial-gradient(circle at 35% 30%,#e9b48a,var(--bronze));color:#4a2608}
   .row .av{width:44px;height:44px;font-size:14px}
+  .pbx{flex:none;width:64px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pbx>div{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+  .pbx .m{width:58px;padding:7px 0 6px;border-radius:14px;background:#eef1f4}
+  .pbx .m b{font-size:19px;font-weight:700;color:var(--ink)}
+  .pbx small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+  .pbx .s b{font-size:14px;font-weight:700;color:var(--ink)}
+  .pbx.F .m small{color:var(--f)} .pbx.M .m small{color:var(--m)}
   .tag{display:inline-block;width:20px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
   .tag.F{background:var(--f)}.tag.M{background:var(--m)}
   .races{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
@@ -197,6 +204,8 @@
     .who .c{white-space:normal;font-size:12px}
     .who .meta{font-size:10px;letter-spacing:.12em}
     .big{position:absolute;top:12px;right:14px}
+    .who .races{margin-top:22px}
+    .pbx{width:56px}.pbx .m{width:52px}.pbx .m b{font-size:16px}
     .big b{font-size:24px!important}
     .big small{font-size:9px}
     .note{padding:0 14px 14px}
@@ -691,12 +700,15 @@ function racesHtml(provas){
 // lugar do atleta no seu escalão na geral do circuito (ex.: "1.ª V35"); sem esse dado fica só o escalão
 function posEscDe(g, r){
   const e = db.circuito?.[g]?.esc?.rows?.find(x=>x.nome===r.nome && x.esc===r.esc);
-  return e ? `${ord(e.pos,g)} ${escCurto(r.esc)}` : escCurto(r.esc);
+  return e ? [[e.pos, escCurto(r.esc)]] : [];
 }
-function athRow(r, posShown, sub, bigSub, g){
-  return `<div class="row ${r.scsc?"me":""}">${medal(posShown)}${avatar(r.nome)}
+// posições: [[lugar, legenda], ...] — a primeira em destaque, as outras por baixo
+function posBox(pos, g){
+  return `<div class="pbx ${g}">${pos.map(([p,l],i)=>`<div class="${i?"s":"m"}"><b>${ord(p,g)}</b><small>${esc(l)}</small></div>`).join("")}</div>`;
+}
+function athRow(r, pos, g){
+  return `<div class="row ${r.scsc?"me":""}">${posBox(pos,g)}${avatar(r.nome)}
     <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(r.nome)}</div>
-      <div class="c"><span class="tag ${g}"></span>${sub}</div>
       ${racesHtml(r.provas)}</div>
     <div class="big"><b style="font-size:28px">${fmtP(r.pts)}</b><small>${r.n} prova${r.n!==1?"s":""}</small></div></div>`;
 }
@@ -718,7 +730,7 @@ function renderCirc(){
     if(ctab==="ind"){
       const me = D.rows.filter(r=>r.scsc).map(r=>({...r,gen:g})).filter(filt);
       const lider = D.rows.find(r=>r.pos===1);
-      html += head + (me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} geral ${g==="F"?"feminina":"masculino"} de ${D.total} · ${posEscDe(g,r)}`, `${ord(r.pos,g)} / ${D.total}`, g)).join("")}</div>`
+      html += head + (me.length ? `<div class="rows">${me.map(r=>athRow(r, [[r.pos,"geral"], ...posEscDe(g,r)], g)).join("")}</div>`
                                  : `<div class="empty">Nenhum atleta SCSC para estes filtros</div>`)
         + (lider ? `<div class="note" style="padding-top:10px">Líder: ${esc(lider.nome)} (${esc(lider.clube)}) com ${fmtP(lider.pts)} pontos.</div>` : "");
     } else if(ctab==="esc"){
@@ -730,7 +742,7 @@ function renderCirc(){
           <div class="who"><div class="n">${esc(r.nome)}</div><div class="c"><span class="tag ${g}"></span>${ord(r.pos,g)} ${esc(escCurto(r.esc))} de ${D.porEsc[r.esc]||"?"}</div>
           <div class="meta">${r.n} prova${r.n!==1?"s":""}</div></div>
           <div class="big"><b>${fmtP(r.pts)}</b><small>pontos</small></div></div>`).join("")}</div></div>`;
-      html += me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} ${escCurto(r.esc)} de ${D.porEsc[r.esc]||"?"}`, `${ord(r.pos,g)} ${escCurto(r.esc)}`, g)).join("")}</div>`
+      html += me.length ? `<div class="rows">${me.map(r=>athRow(r, [[r.pos,escCurto(r.esc)]], g)).join("")}</div>`
                         : `<div class="empty">Nenhum atleta SCSC nesta classificação${C[g]?.ind?.rows.some(r=>r.scsc&&r.esc==="Sénior")?" (os seniores não entram na classificação por escalões)":""}</div>`;
     } else {
       const me = D.rows.find(r=>r.scsc);

@@ -180,6 +180,21 @@
   .dist .bar b{font-size:15px;font-weight:600;margin-bottom:4px}
   .dist .bar i{width:100%;max-width:120px;border-radius:6px 6px 2px 2px;background:#d3dae1;min-height:3px}
   .dist .bar small{font-size:12px;color:var(--mut);margin-top:6px}
+  /* faixa de fotos das provas (lista em fotos.json) */
+  .fotos{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px 20px;margin-bottom:22px}
+  .fotos .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
+  .fotos .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
+  .fotos .strip::-webkit-scrollbar{display:none}
+  .fotos .ft{flex:none;scroll-snap-align:start;border:0;padding:0;background:none;text-align:left;cursor:zoom-in;font:inherit;color:inherit}
+  .fotos .ft img{display:block;height:240px;width:auto;max-width:82vw;object-fit:cover;border-radius:14px;background:#eef1f4}
+  .fotos .ft span{display:block;margin-top:8px;font-size:13px;font-weight:600}
+  .fotos .ft small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:2px}
+  #fotoDlg{padding:0;width:min(1100px,96vw);background:#000;overflow:hidden}
+  #fotoDlg img{display:block;width:100%;max-height:82vh;object-fit:contain;background:#000}
+  #fotoDlg .cap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;color:#fff;font-size:13px}
+  #fotoDlg .cap small{display:block;opacity:.7;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  #fotoDlg .nav{display:flex;gap:8px}
+  #fotoDlg .nav button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px;cursor:pointer;font:inherit}
   .spons{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px;margin-bottom:22px;overflow:hidden}
   .spons .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:14px}
   .spons .main{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);margin-bottom:14px}
@@ -246,6 +261,7 @@
     .clubs{padding:0 14px 14px}
     .crow{padding:12px 14px;flex-wrap:wrap}
     .spons{padding:14px 10px}
+    .fotos{padding:14px}.fotos .ft img{height:180px}
     .kpis{grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}.kpi{padding:12px}.kpi b{font-size:28px}.kpi .pods{gap:8px}
     .dist{padding:16px}.dist .bars{gap:14px;height:100px}
     .pcard{gap:10px;padding:12px}
@@ -294,6 +310,8 @@
   <section class="spons" id="spons" hidden></section>
   <!-- painel: pódios e posições da época -->
   <div class="glass" id="dashBox"></div>
+  <!-- fotos das provas (lista em fotos.json) -->
+  <section class="fotos" id="fotos" hidden></section>
   <!-- resultados de cada prova -->
   <div class="glass" id="provasBox"></div>
 </main>
@@ -327,6 +345,10 @@
   </form>
 </dialog>
 
+<dialog id="fotoDlg">
+  <img id="fotoBig" alt="">
+  <div class="cap"><div id="fotoCap"></div><div class="nav"><button id="fotoAnt" aria-label="Foto anterior">‹</button><button id="fotoSeg" aria-label="Foto seguinte">›</button><button id="fotoFechar">Fechar</button></div></div>
+</dialog>
 <dialog id="calDlg">
   <h3>Calendário de provas</h3>
   <div class="cal" id="cal"></div>
@@ -353,6 +375,7 @@ const KEY = "scsc-atletismo-v2";
 // A página pública (index.html) só mostra o que está publicado em dados.json.
 const ADMIN = /\/gestao-[^/]*\.html$/.test(location.pathname) || location.protocol==="file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const DADOS_URL = "dados.json";
+const FOTOS_URL = "fotos.json";               // [{foto, mini, legenda, data}]
 const PATROCINIOS_URL = "patrocinios.json";   // [{nome, logo, url, principal}]
 const REFRESH_S = 60;
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
@@ -689,6 +712,32 @@ function renderCal(){
   setTimeout(()=>$("cal").querySelector(".nx")?.scrollIntoView({block:"center"}), 50);
 }
 
+/* ---------- fotos das provas ---------- */
+let fotos = [], fotoI = 0;
+async function loadFotos(){
+  try{ const r = await fetch(FOTOS_URL+"?t="+Date.now(), {cache:"no-store"}); if(r.ok) fotos = (await r.json()).filter(f=>f && f.foto); }catch{}
+  fotos.sort((a,b)=>(b.data||"").localeCompare(a.data||""));   // mais recentes primeiro
+  const el = $("fotos");
+  if(!fotos.length){ el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="k">Fotos das provas</div><div class="strip">${fotos.map((f,i)=>`
+    <button class="ft" data-i="${i}"><img src="${esc(f.mini||f.foto)}" alt="${esc(f.legenda||"Foto de prova")}" loading="lazy">
+      <span>${esc(f.legenda||"")}</span>${f.data?`<small>${esc(fmtD(f.data))}</small>`:""}</button>`).join("")}</div>`;
+}
+function verFoto(i){
+  fotoI = (i + fotos.length) % fotos.length; const f = fotos[fotoI];
+  $("fotoBig").src = f.foto; $("fotoBig").alt = f.legenda||"Foto de prova";
+  $("fotoCap").innerHTML = `${esc(f.legenda||"")}${f.data?`<small>${esc(fmtD(f.data))}</small>`:""}`;
+  $("fotoAnt").hidden = $("fotoSeg").hidden = fotos.length < 2;
+  if(!$("fotoDlg").open) $("fotoDlg").showModal();
+}
+document.addEventListener("click", e=>{ const b = e.target.closest("#fotos .ft"); if(b) verFoto(+b.dataset.i); });
+$("fotoAnt").onclick = ()=>verFoto(fotoI-1);
+$("fotoSeg").onclick = ()=>verFoto(fotoI+1);
+$("fotoFechar").onclick = ()=>$("fotoDlg").close();
+$("fotoDlg").addEventListener("click", e=>{ if(e.target === $("fotoDlg")) $("fotoDlg").close(); });   // clicar fora fecha
+$("fotoDlg").addEventListener("keydown", e=>{ if(e.key==="ArrowLeft") verFoto(fotoI-1); if(e.key==="ArrowRight") verFoto(fotoI+1); });
+
 /* ---------- patrocínios ---------- */
 let patrocinios = [];
 async function loadPatrocinios(){
@@ -951,6 +1000,7 @@ $("jsonIn").onchange = async e=>{
 
 render();
 loadPatrocinios();
+loadFotos();
 tick(); setInterval(tick, 1000);
 pullShared();
 setInterval(pullShared, REFRESH_S*1000);

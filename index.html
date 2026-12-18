@@ -28,6 +28,7 @@
   .btn.acc{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(47,179,109,.35)}
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn.danger{background:#fff;color:#c0392b;border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:default}
   .live{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;opacity:.8}
   .dot{width:8px;height:8px;border-radius:50%;background:#ff5a5f;animation:p 1.4s infinite}
   @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,90,95,.6)}70%{box-shadow:0 0 0 8px rgba(255,90,95,0)}100%{box-shadow:none}}
@@ -47,16 +48,22 @@
   .stats div{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
   .stats b{display:block;font-size:28px;font-weight:500;letter-spacing:0;opacity:1}
 
-  /* ---------- painel principal ---------- */
+  /* ---------- painéis ---------- */
   main{margin-top:-90px;padding-bottom:40px}
   .glass{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.92));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 20px 50px rgba(13,27,42,.18);overflow:hidden;margin-bottom:22px}
+  .ghead{padding:22px 22px 0}
+  .ghead .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-d);font-weight:600}
+  .ghead h2{margin:6px 0 0;font-size:clamp(22px,3.4vw,30px);font-weight:500;text-transform:uppercase}
+  .ghead p{margin:6px 0 0;color:var(--mut);font-size:13px}
   .tabs{display:flex;gap:6px;padding:12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
   .tab{flex:none;border:0;background:none;padding:10px 18px;border-radius:999px;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:500}
   .tab.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(47,179,109,.35)}
   .sec{padding:22px 22px 8px}
   .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-  .sec-h h2{margin:0;font-size:26px;font-weight:500;text-transform:uppercase}
+  .sec-h h2,.sec-h h3{margin:0;font-size:24px;font-weight:500;text-transform:uppercase}
+  .sec-h h3{font-size:20px}
   .sec-h span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+  .gbar{display:inline-block;width:6px;height:20px;border-radius:3px;vertical-align:-3px;margin-right:10px}
 
   /* pódio */
   .podium{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
@@ -65,7 +72,7 @@
   .pcard.g2{background:linear-gradient(90deg,#eef1f4,#fafbfc);border-color:#d5dbe1}
   .pcard.g3{background:linear-gradient(90deg,#f6e6da,#fdf8f4);border-color:#e3c2a6}
   .av{position:relative;flex:none;width:54px;height:54px;border-radius:50%;background:#e4e8ed;display:grid;place-items:center;font-weight:600;color:#334}
-  .av .md{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;border:2px solid #fff}
+  .av .md{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);min-width:22px;height:22px;padding:0 4px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;border:2px solid #fff;background:#8a96a3}
   .md.m1{background:var(--gold)}.md.m2{background:var(--silver)}.md.m3{background:var(--bronze)}
   .who{flex:1;min-width:0}
   .who .n{font-size:19px;text-transform:uppercase;font-weight:500}
@@ -79,14 +86,20 @@
   .rows{border-top:1px solid var(--line)}
   .row{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.55)}
   .row:nth-child(even){background:rgba(240,243,246,.6)}
-  .medal{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:var(--mut);background:#eef1f4}
+  .row.me{background:linear-gradient(90deg,rgba(47,179,109,.14),rgba(47,179,109,.04))!important}
+  .medal{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:22px;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--mut);background:#eef1f4}
   .medal.m1{background:radial-gradient(circle at 35% 30%,#f7e08a,var(--gold));color:#5a4300;box-shadow:0 3px 10px rgba(212,167,44,.45)}
   .medal.m2{background:radial-gradient(circle at 35% 30%,#eef1f4,var(--silver));color:#3b444d}
   .medal.m3{background:radial-gradient(circle at 35% 30%,#e9b48a,var(--bronze));color:#4a2608}
   .row .av{width:44px;height:44px;font-size:14px}
   .tag{display:inline-block;width:20px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
   .tag.F{background:var(--f)}.tag.M{background:var(--m)}
+  .races{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .races span{font-size:11px;background:#eef1f4;border-radius:6px;padding:3px 7px;color:#3b444d;white-space:nowrap}
+  .races span b{font-weight:600}
+  .races span.best{background:rgba(47,179,109,.15);color:var(--acc-d)}
   .empty{padding:30px;text-align:center;color:var(--mut)}
+  .note{padding:0 22px 18px;color:var(--mut);font-size:12px}
 
   /* coletiva */
   .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-bottom:18px}
@@ -94,6 +107,16 @@
   .tcard small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
   .tcard b{display:block;font-size:32px;font-weight:500;margin-top:4px}
   .tcard span{font-size:12px;color:var(--mut)}
+  .tcard .races span{font-size:11px;color:#3b444d}
+  .tcard .races b{display:inline;font-size:inherit;margin:0;font-weight:600}
+  .tcard .races span.best{color:var(--acc-d)}
+  .clubs{padding:0 22px 18px;display:flex;flex-direction:column;gap:5px}
+  .club{display:grid;grid-template-columns:36px 90px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+  .club .bar{height:14px;border-radius:5px;background:#dfe4ea;overflow:hidden}
+  .club .bar i{display:block;height:100%;border-radius:5px;background:#9fb0c0}
+  .club.me{font-weight:700}
+  .club.me .bar i{background:var(--acc)}
+  .club .pp{text-align:right;font-variant-numeric:tabular-nums}
   .crow{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}
   .crow .nm{flex:1;min-width:0}
   .crow .nm b{display:block;font-weight:500;text-transform:uppercase;font-size:14px}
@@ -105,7 +128,7 @@
   footer .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
 
   /* diálogos */
-  dialog{border:0;border-radius:18px;padding:22px;width:min(640px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  dialog{border:0;border-radius:18px;padding:22px;width:min(660px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
   dialog::backdrop{background:rgba(13,27,42,.6)}
   dialog h3{margin:0 0 12px;text-transform:uppercase;font-weight:500;font-size:22px}
   .drop{border:2px dashed #cfd6dd;border-radius:14px;padding:26px;text-align:center;color:var(--mut);cursor:pointer}
@@ -113,13 +136,11 @@
   .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
   .fld input{border:1px solid #d5dbe1;border-radius:10px;padding:9px 12px}
   .frow{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0}
-  .msg{font-size:13px;color:var(--acc-d);margin-top:10px}
-  .prev{max-height:220px;overflow:auto;font-size:13px}
-  .prev table{width:100%;border-collapse:collapse}.prev td,.prev th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+  .msg{font-size:13px;color:var(--acc-d);margin-top:10px;line-height:1.6}
+  .msg .err{color:#c0392b}
   .acts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
   .acts div{display:flex;gap:8px;flex-wrap:wrap}
-  .rules td{padding:6px 10px;border-bottom:1px solid var(--line)}
-  @media (max-width:640px){.who .n{font-size:16px}.big b{font-size:26px}.row{padding:12px 14px}.sec{padding:18px 14px 6px}.row .av{display:none}}
+  @media (max-width:640px){.who .n{font-size:16px}.big b{font-size:26px}.row{padding:12px 14px}.sec{padding:18px 14px 6px}.row .av{display:none}.club{grid-template-columns:30px 70px 1fr 56px}}
 </style>
 </head>
 <body>
@@ -132,7 +153,7 @@
 </div></div>
 
 <section class="hero"><div class="wrap">
-  <div class="eyebrow">Classificação da época · <span id="epoca"></span> · <a id="btnRules">Ver as regras</a></div>
+  <div class="eyebrow">Classificação geral · <span id="epoca"></span> · <a id="btnRules">Ver as regras</a></div>
   <div class="title">
     <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M13 4a1.5 1.5 0 1 0 0-.01M7 21l3-6 3 2v4M10 15l1-5 4 3 3-1M11 10 8 9l-2 3"/></svg></div>
     <h1 id="title">Santacruzense — Atletismo</h1>
@@ -143,34 +164,30 @@
     <button class="chip" data-g="M"><i style="background:var(--m)"></i>Masculinos</button>
   </div>
   <div class="chips" id="escChips" style="margin-top:10px"></div>
-  <div class="stats">
-    <div><b id="kComp">0</b>Provas</div><div><b id="kAtl">0</b>Atletas</div>
-    <div><b id="kPart">0</b>Participações</div><div><b id="kPod">0</b>Pódios de escalão</div>
-  </div>
+  <div class="stats" id="stats"></div>
 </div></section>
 
 <main class="wrap">
-  <div class="glass">
-    <div class="tabs" id="tabs"></div>
-    <div id="view"></div>
-  </div>
+  <!-- DESTAQUE: classificação geral do circuito -->
+  <div class="glass" id="circBox"></div>
+  <!-- resultados de cada prova -->
+  <div class="glass" id="provasBox"></div>
   <div class="glass" id="teamBox"></div>
 </main>
 
-<footer><div class="wrap"><span>SCSC · Santacruzense</span><span>Resultados oficiais: Associação de Atletismo da Madeira</span></div></footer>
+<footer><div class="wrap"><span>SCSC · Sporting Club Santacruzense</span><span>Resultados oficiais: Associação de Atletismo da Madeira</span></div></footer>
 
 <dialog id="dlg">
   <form method="dialog" id="frm">
-    <h3>Importar resultados</h3>
-    <div class="drop" id="drop">Arrasta para aqui o PDF de resultados<br><small>ou clica para escolher</small></div>
-    <input type="file" id="pdfIn" accept="application/pdf" hidden>
+    <h3>Importar PDFs</h3>
+    <div class="drop" id="drop">Arrasta para aqui os PDFs (podes largar vários de uma vez)<br><small>Classificações gerais (individual, escalões, coletiva) ou resultados de uma prova</small></div>
+    <input type="file" id="pdfIn" accept="application/pdf" multiple hidden>
     <div id="parseMsg" class="msg"></div>
     <div id="parseForm" hidden>
       <div class="frow">
-        <label class="fld">Nome da competição <input id="cNome"></label>
+        <label class="fld">Nome da prova <input id="cNome"></label>
         <label class="fld">Data <input id="cData" type="date"></label>
       </div>
-      <div class="prev" id="parsePrev"></div>
     </div>
     <div class="acts">
       <div>
@@ -188,9 +205,13 @@
 </dialog>
 
 <dialog id="rules">
-  <h3>Regras da classificação</h3>
-  <p style="color:var(--mut);font-size:14px">Em cada prova, cada atleta SCSC soma pontos pelo lugar no seu escalão. A classificação da época é a soma de todas as provas. Em caso de empate, conta o número de vitórias e depois o número de provas.</p>
-  <table class="rules" id="rulesTbl"></table>
+  <h3>Regras</h3>
+  <div style="color:var(--mut);font-size:14px;line-height:1.6">
+    <p><b>Classificação geral individual</b> — segundo os PDFs da Associação, contam as 12 melhores pontuações de cada atleta filiado. Cada prova dá uma pontuação ao atleta; o total é a soma das melhores.</p>
+    <p><b>Por escalões</b> — a mesma pontuação, ordenada dentro de cada escalão.</p>
+    <p><b>Coletiva</b> — em cada prova soma-se a pontuação dos 3 melhores atletas do clube; contam as 12 melhores provas do clube.</p>
+    <p>Este site só mostra o que vem nos PDFs oficiais e destaca os atletas do Santacruzense (SCSC).</p>
+  </div>
   <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
 </dialog>
 
@@ -201,16 +222,14 @@ const KEY = "scsc-atletismo-v2";
 const DADOS_URL = "dados.json";
 const REFRESH_S = 60;
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
-// Pontos por lugar no escalão (1.º, 2.º, …); a partir daí, PONTOS_PARTICIPACAO
-const PONTOS = [30, 25, 21, 18, 16, 15, 14, 13, 12, 11];
-const PONTOS_PARTICIPACAO = 10;
 
 /* ===================== ESTADO ===================== */
-const empty = ()=>({updated:0, comps:[]});
+const empty = ()=>({updated:0, comps:[], circuito:null});
 let db = loadLocal() || empty();
-let tab = "epoca";        // "epoca" ou id de uma competição
+let ctab = "ind";        // separador do destaque: ind | esc | col
+let tab = null;          // id da prova aberta
 let gen = "", escF = "";
-let pending = null;
+let pending = null;      // {circ, provas:[]}
 
 function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch{ return null; } }
 function save(){ db.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(db)); bc?.postMessage("upd"); render(); }
@@ -230,13 +249,18 @@ const $ = id=>document.getElementById(id);
 const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtT = t=>t ? t.replace(/^0:/,"") : "–";
 const fmtD = d=>d ? new Date(d+"T12:00").toLocaleDateString("pt-PT",{day:"2-digit",month:"short",year:"numeric"}) : "";
+const fmtP = n=>n==null ? "–" : n.toLocaleString("pt-PT",{minimumFractionDigits:n%1?1:0, maximumFractionDigits:1});
+const num = s=>parseFloat(String(s).replace(/[\s p]/g,"").replace(",","."));
+const normEsc = e=>{ e=e.trim(); const m=e.match(/^sub[- ]?(\d+)$/i); if(m) return "s"+m[1]; if(/^s[ée]nior$/i.test(e)) return "Sénior"; const v=e.match(/^V ?(\d+)$/i); return v ? "V "+v[1] : e; };
 const escNome = e=>({"s10":"Sub-10","s12":"Sub-12","s14":"Sub-14","s16":"Sub-16","s18":"Sub-18","s20":"Sub-20","s23":"Sub-23"}[e.toLowerCase()]||e.replace(/^V /,"Vet. "));
 const escCurto = e=>e.replace(/^s(\d+)$/i,"SUB$1").replace(/^Sénior$/i,"SEN").replace(/^V /,"V").toUpperCase();
 const ini = n=>n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join("");
-const pts = a=>a.posEsc ? (PONTOS[a.posEsc-1] ?? PONTOS_PARTICIPACAO) : PONTOS_PARTICIPACAO;
-const ordemEsc = e=>{ const n=+(e.match(/\d+/)||[0])[0]; return /^s/i.test(e)&&!/^s[ée]n/i.test(e) ? n : /^s[ée]n/i.test(e) ? 30 : 30+n; };
+const ord = (p,g)=>p ? p+(g==="F"?".ª":".º") : "–";
+const ordemEsc = e=>{ const n=+(e.match(/\d+/)||[0])[0]; return /^s\d/i.test(e) ? n : /^s[ée]n/i.test(e) ? 30 : 30+n; };
+const isClub = c=>CLUBES.includes(String(c).toUpperCase());
+const GEN = {F:"Femininos", M:"Masculinos"};
 const MESES = {janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
-function epoca(){ const d=new Date(); const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; return `${y}/${y+1}`; }
+function epoca(){ const n=db.circuito?.nome?.match(/\d{4}\/\d{4}/); if(n) return n[0]; const d=new Date(); const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; return `${y}/${y+1}`; }
 
 /* ===================== LEITURA DO PDF ===================== */
 async function pdfPages(file){
@@ -248,23 +272,28 @@ async function pdfPages(file){
     const page = await doc.getPage(i);
     const W = page.getViewport({scale:1}).width;
     const tc = await page.getTextContent();
-    const rows = [];
+    const rows = [], rot = [];
     for(const it of tc.items){
       if(!it.str.trim()) continue;
       const y = it.transform[5], x = it.transform[4];
+      if(Math.abs(it.transform[1])>0.01){ rot.push({x, s:it.str.trim()}); continue; }   // texto na vertical (nomes das provas)
       let r = rows.find(r=>Math.abs(r.y-y)<2.5);
       if(!r) rows.push(r={y,items:[]});
-      r.items.push({x,s:it.str});
+      r.items.push({x, s:it.str.trim()});
     }
     rows.sort((a,b)=>b.y-a.y);
-    // cada linha: texto + posição horizontal do início (0 = esquerda, 1 = direita)
-    pages.push(rows.map(r=>{ r.items.sort((a,b)=>a.x-b.x);
-      const j = a=>a.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
-      return {t:j(r.items), left:j(r.items.filter(i=>i.x<W/2)), right:j(r.items.filter(i=>i.x>=W/2))}; }));
+    const j = a=>a.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
+    // cada linha: texto completo, metade esquerda, metade direita e as peças com a posição horizontal
+    const lines = rows.map(r=>{ r.items.sort((a,b)=>a.x-b.x);
+      return {t:j(r.items), left:j(r.items.filter(i=>i.x<W/2)), right:j(r.items.filter(i=>i.x>=W/2)), items:r.items, y:r.y}; });
+    lines.rot = rot.sort((a,b)=>a.x-b.x);
+    lines.W = W;
+    pages.push(lines);
   }
   return pages;
 }
 
+/* ---------- resultados de uma prova ---------- */
 const ESC = "(s\\d{2}|S\\d{2}|Sub ?\\d{2}|S[ée]nior|V ?\\d{2})";
 const T = "(\\d{1,2}:\\d{2}:\\d{2}(?:[.,]\\d+)?|DNF|DQ|DNS)";
 const RE_MAIN = new RegExp(`^(\\d+)º (\\d+)º (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: ${T})?(?: (\\d{1,2}:\\d{2}))?$`);
@@ -330,140 +359,281 @@ function parseResults(pages, fileName){
 
 
 
-async function handlePdf(file){
-  $("parseMsg").textContent = "A ler "+file.name+"…"; $("parseForm").hidden = true; $("btnSave").disabled = true;
-  try{
-    const res = parseResults(await pdfPages(file), file.name);
-    if(!res.total.F && !res.total.M) throw new Error("Não encontrei linhas de resultados neste PDF.");
-    pending = res;
-    $("cNome").value = res.nome; $("cData").value = res.data;
-    $("parseMsg").textContent = `Lidos ${res.total.F+res.total.M} classificados (${res.total.F} F · ${res.total.M} M). Atletas SCSC: ${res.atletas.length}.`
-      + (res.coletiva.F.pos||res.coletiva.M.pos ? ` Coletiva: ${res.coletiva.F.pos?res.coletiva.F.pos+".º F ":""}${res.coletiva.M.pos?res.coletiva.M.pos+".º M":""}` : "");
-    $("parsePrev").innerHTML = res.atletas.length ? `<table><tr><th>Atleta</th><th>Escalão</th><th>Pos.</th><th>Esc.</th><th>Tempo</th></tr>${
-      res.atletas.map(a=>`<tr><td><span class="tag ${a.gen}"></span>${esc(a.nome)}</td><td>${esc(escNome(a.esc))}</td><td>${a.posGen}.º</td><td>${a.posEsc?a.posEsc+".º":"–"}</td><td>${esc(fmtT(a.tempo))}</td></tr>`).join("")}</table>`
-      : `<div class="empty">Nenhum atleta ${CLUBES.join("/")} neste PDF.</div>`;
-    $("parseForm").hidden = false; $("btnSave").disabled = false;
-  }catch(e){ console.error(e); $("parseMsg").textContent = "Erro: "+(e.message||e); pending = null; }
+
+
+/* ---------- classificações gerais do circuito ---------- */
+const RE_POS = /^(\d+)\s*[ºª]$/;
+const RE_ESCAL = /^(sub[- ]?\d+|S[ée]nior|V ?\d+)$/i;
+const RE_TOT = /^([\d\s ]+,\d)\s*p$/;
+
+function isCircuito(pages){
+  const t = pages.slice(0,2).flat().map(l=>l.t).join(" ");
+  return /Classifica[çc][ãa]o (Geral Individual|Individual por Escal|Coletiva)/i.test(t) && /pontua[çc]/i.test(t);
+}
+function parseCircuito(pages){
+  const all = pages.flat().map(l=>l.t).join("\n");
+  const g = /FEMININ/i.test(all) ? "F" : /MASCULIN/i.test(all) ? "M" : null;
+  const tipo = /Coletiva/i.test(all) ? "col" : /por Escal/i.test(all) ? "esc" : "ind";
+  const nome = (all.match(/^.*\d{4}\/\d{4}.*$/m)||[""])[0].trim();
+  const imp = (all.match(/Impresso em\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/i)||[])[1] || "";
+  const out = {g, tipo, nome, impresso:imp, rows:[], total:0, porEsc:{}};
+
+  if(tipo!=="col"){
+    for(const pg of pages){
+      const heads = pg.rot.filter(r=>!/^(MC|Nº|Pontua)/i.test(r.s));
+      for(const l of pg){
+        const it = l.items; if(!it.length) continue;
+        let m = it[0].s.match(RE_POS), k = 1;
+        if(!m){ const mm = it[0].s.match(/^(\d+)\s*[ºª]\s*(.+)$/); if(!mm) continue; m = mm; it.splice(1,0,{x:it[0].x+1,s:mm[2]}); }
+        const last = it[it.length-1].s.match(RE_TOT); if(!last) continue;
+        const ie = it.findIndex((x,i)=>i>0 && RE_ESCAL.test(x.s)); if(ie<2) continue;
+        const nomeA = it.slice(1,ie).map(x=>x.s).join(" ");
+        const escA = normEsc(it[ie].s), clube = it[ie+1]?.s || "";
+        const nProvas = parseInt(it[it.length-2].s);
+        const sc = it.slice(ie+2, it.length-2);
+        out.total++; out.porEsc[escA] = (out.porEsc[escA]||0)+1;
+        if(!isClub(clube) && !(tipo==="ind" && +m[1]<=3)) continue;
+        // cada pontuação fica por baixo do nome (vertical) da prova: a prova é o cabeçalho mais próximo à direita
+        const provas = {};
+        for(const s of sc){
+          const h = heads.filter(h=>h.x>=s.x-3 && h.x<=s.x+16).sort((a,b)=>(a.x-s.x)-(b.x-s.x))[0];
+          provas[h ? h.s : "Prova "+(Object.keys(provas).length+1)] = num(s.s);
+        }
+        out.rows.push({pos:+m[1], nome:nomeA, esc:escA, clube, n:nProvas, pts:num(last[1]), provas, scsc:isClub(clube)});
+      }
+    }
+  } else {
+    for(const pg of pages){
+      // cabeçalhos das provas (horizontais, em 2-3 linhas): agrupar por coluna
+      const firstData = pg.findIndex(l=>/^atleta/i.test(l.items.find(i=>i.x>120)?.s||""));
+      const hItems = pg.slice(0, firstData<0?0:firstData).flatMap(l=>l.items.filter(i=>i.x>150 && i.x<790 && !/^\d+$/.test(i.s)).map(i=>({...i,y:l.y})));
+      hItems.sort((a,b)=>a.x-b.x);
+      const cols = [];
+      for(const h of hItems){ const c = cols.find(c=>Math.abs(c.x-h.x)<=13); if(c){ c.parts.push(h); c.x=(c.x+h.x)/2; } else cols.push({x:h.x, parts:[h]}); }
+      for(const c of cols) c.nome = c.parts.sort((a,b)=>b.y-a.y).map(p=>p.s).join(" ").replace(/\s+-\s*/g," - ");
+      let cur = null;
+      for(const l of pg){
+        const it = l.items;
+        const pm = it[0]?.s.match(RE_POS), tot = it.find(i=>/^[\d\s ]+\s*p$/.test(i.s));
+        if(pm && tot){
+          const clube = it.find(i=>i.x>it[0].x+5 && i!==tot && !/^atleta|^\d+$/i.test(i.s))?.s || "";
+          cur = {pos:+pm[1], clube, pts:num(tot.s), n:null, provas:{}, scsc:isClub(clube)};
+          out.rows.push(cur); continue;
+        }
+        if(!cur) continue;
+        const nP = it.find(i=>i.x>790 && /^\d+$/.test(i.s));
+        if(nP) cur.n = +nP.s;
+        if(it.some(i=>/^Equipa$/i.test(i.s))){
+          for(const s of it.filter(i=>i.x>150 && /^\d+(,\d+)?$/.test(i.s))){
+            const v = num(s.s); if(!v) continue;
+            const c = cols.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
+            cur.provas[c && Math.abs(c.x-s.x)<25 ? c.nome : "Prova "+(Object.keys(cur.provas).length+1)] = v;
+          }
+          if(!cur.nomeLongo){ const nl = it.find(i=>i.x<139 && !/^\d/.test(i.s)); if(nl) cur.nomeLongo = nl.s; }
+        }
+      }
+    }
+    out.rows.sort((a,b)=>a.pos-b.pos);
+    out.total = out.rows.length;
+  }
+  return out;
+}
+
+/* ---------- importar vários PDFs ---------- */
+async function handleFiles(files){
+  pending = {circ:[], provas:[], erros:[]};
+  $("parseForm").hidden = true; $("btnSave").disabled = true;
+  const msg = [];
+  for(const f of files){
+    $("parseMsg").textContent = `A ler ${f.name}…`;
+    try{
+      const pages = await pdfPages(f);
+      if(isCircuito(pages)){
+        const c = parseCircuito(pages);
+        if(!c.g) throw new Error("não percebi se é femininos ou masculinos");
+        pending.circ.push(c);
+        const me = c.rows.filter(r=>r.scsc);
+        msg.push(`✓ <b>${esc(f.name)}</b> — Geral ${c.tipo==="ind"?"individual":c.tipo==="esc"?"por escalões":"coletiva"} ${GEN[c.g].toLowerCase()}: `+
+          (c.tipo==="col" ? (me[0]?`SCSC em ${me[0].pos}.º de ${c.total} clubes (${fmtP(me[0].pts)} p)`:`SCSC não aparece (${c.total} clubes)`)
+                          : `${me.length} atleta(s) SCSC em ${c.total}`));
+      } else {
+        const res = parseResults(pages.map(p=>p.map(l=>({t:l.t,left:l.left,right:l.right}))), f.name);
+        if(!res.total.F && !res.total.M) throw new Error("não encontrei resultados neste PDF");
+        pending.provas.push(res);
+        msg.push(`✓ <b>${esc(f.name)}</b> — Prova: ${esc(res.nome)}${res.tipo==="jovem"?" (jovens)":""}, ${res.atletas.length} atleta(s) SCSC`);
+      }
+    }catch(e){ console.error(e); msg.push(`<span class="err">✗ ${esc(f.name)}: ${esc(e.message||e)}</span>`); }
+  }
+  $("parseMsg").innerHTML = msg.join("<br>");
+  if(pending.provas.length===1){ $("cNome").value = pending.provas[0].nome; $("cData").value = pending.provas[0].data; $("parseForm").hidden = false; }
+  $("btnSave").disabled = !(pending.circ.length || pending.provas.length);
 }
 
 /* ===================== RENDER ===================== */
 const filt = a=>{ const q=$("q").value.trim().toLowerCase();
   return (!gen||a.gen===gen)&&(!escF||a.esc===escF)&&(!q||a.nome.toLowerCase().includes(q)); };
 const medal = (p,cor=true)=>`<div class="medal ${cor&&p<=3?"m"+p:""}">${p}</div>`;
-const avatar = (n,p)=>`<div class="av">${esc(ini(n))}${p&&p<=3?`<span class="md m${p}">${p}</span>`:""}</div>`;
+const avatar = (n,p)=>`<div class="av">${esc(ini(n))}${p?`<span class="md ${p<=3?"m"+p:""}">${p}</span>`:""}</div>`;
+const gens = ()=> gen ? [gen] : ["F","M"];
 
-function podium(items, n=3){
-  return `<div class="podium">${items.slice(0,n).map((x,i)=>`
-    <div class="pcard g${x.pos??i+1}">${avatar(x.nome,x.pos??i+1)}
-      <div class="who"><div class="n">${esc(x.nome)}</div><div class="c"><span class="tag ${x.gen}"></span>${esc(x.sub)}</div><div class="meta">${x.meta}</div></div>
-      <div class="big"><b>${x.big}</b><small>${x.bigSub}</small></div></div>`).join("")}</div>`;
+function racesHtml(provas){
+  const e = Object.entries(provas||{}); if(!e.length) return "";
+  const best = Math.max(...e.map(x=>x[1]));
+  return `<div class="races">${e.map(([k,v])=>`<span class="${v===best?"best":""}" title="${esc(k)}">${esc(k)} <b>${fmtP(v)}</b></span>`).join("")}</div>`;
 }
-function list(items, cores=true){
-  return `<div class="rows">${items.map((x,i)=>`
-    <div class="row">${medal(i+1,cores)}${avatar(x.nome)}
-      <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(x.nome)}</div><div class="c">${esc(x.sub)}</div><div class="meta"><span class="tag ${x.gen}"></span>${x.meta}</div></div>
-      <div class="big"><b style="font-size:28px">${x.big}</b><small>${x.bigSub}</small></div></div>`).join("")}</div>`;
+function athRow(r, posShown, sub, bigSub, g){
+  return `<div class="row ${r.scsc?"me":""}">${medal(posShown)}${avatar(r.nome)}
+    <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(r.nome)}</div>
+      <div class="c"><span class="tag ${g}"></span>${sub}</div>
+      <div class="meta">${escCurto(r.esc)} · ${r.n} prova${r.n!==1?"s":""} · ${esc(r.clube)}</div>${racesHtml(r.provas)}</div>
+    <div class="big"><b style="font-size:28px">${fmtP(r.pts)}</b><small>${bigSub}</small></div></div>`;
+}
+
+function renderCirc(){
+  const C = db.circuito;
+  if(!C){ return `<div class="ghead"><div class="k">Destaque</div><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
+  let html = `<div class="ghead"><div class="k">Destaque · classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
+    <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações</p></div>
+    <div class="tabs" id="ctabs" style="margin-top:14px">
+      ${[["ind","Individual"],["esc","Escalões"],["col","Coletiva"]].map(([k,l])=>`<button class="tab ${ctab===k?"on":""}" data-c="${k}">${l}</button>`).join("")}
+    </div>`;
+  for(const g of gens()){
+    const D = C[g]?.[ctab];
+    const head = `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${
+      !D ? "sem dados" : ctab==="col" ? `${D.total} clubes` : `${D.total} atletas classificados`}</span></div></div>`;
+    if(!D){ html += head + `<div class="note">Falta importar o PDF ${ctab==="ind"?"individual":ctab==="esc"?"por escalões":"coletivo"} ${GEN[g].toLowerCase()}.</div>`; continue; }
+
+    if(ctab==="ind"){
+      const me = D.rows.filter(r=>r.scsc).map(r=>({...r,gen:g})).filter(filt);
+      const lider = D.rows.find(r=>r.pos===1);
+      html += head + (me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} geral ${g==="F"?"feminina":"masculina"} de ${D.total} · ${escNome(r.esc)}`, `${ord(r.pos,g)} / ${D.total}`, g)).join("")}</div>`
+                                 : `<div class="empty">Nenhum atleta SCSC para estes filtros</div>`)
+        + (lider ? `<div class="note" style="padding-top:10px">Líder: ${esc(lider.nome)} (${esc(lider.clube)}) com ${fmtP(lider.pts)} pontos.</div>` : "");
+    } else if(ctab==="esc"){
+      const me = D.rows.filter(r=>r.scsc).map(r=>({...r,gen:g})).filter(filt).sort((a,b)=>a.pos-b.pos||ordemEsc(a.esc)-ordemEsc(b.esc));
+      const pod = me.filter(r=>r.pos<=3);
+      html += head;
+      if(pod.length) html += `<div class="sec" style="padding-top:0"><div class="podium">${pod.map(r=>`
+        <div class="pcard g${r.pos}">${avatar(r.nome,r.pos)}
+          <div class="who"><div class="n">${esc(r.nome)}</div><div class="c"><span class="tag ${g}"></span>${ord(r.pos,g)} ${esc(escNome(r.esc))} de ${D.porEsc[r.esc]||"?"}</div>
+          <div class="meta">${escCurto(r.esc)} · ${r.n} prova${r.n!==1?"s":""}</div></div>
+          <div class="big"><b>${fmtP(r.pts)}</b><small>pontos</small></div></div>`).join("")}</div></div>`;
+      html += me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} ${escNome(r.esc)} de ${D.porEsc[r.esc]||"?"}`, `${ord(r.pos,g)} ${escCurto(r.esc)}`, g)).join("")}</div>`
+                        : `<div class="empty">Nenhum atleta SCSC nesta classificação${C[g]?.ind?.rows.some(r=>r.scsc&&r.esc==="Sénior")?" (os seniores não entram na classificação por escalões)":""}</div>`;
+    } else {
+      const me = D.rows.find(r=>r.scsc);
+      const max = Math.max(...D.rows.map(r=>r.pts));
+      html += head + `<div class="sec" style="padding-top:0"><div class="teams">
+          <div class="tcard"><small>Santacruzense</small><b style="color:var(--${g.toLowerCase()})">${me?me.pos+".º":"–"}</b><span>${me?`${fmtP(me.pts)} pontos · ${me.n??"?"} prova${me.n!==1?"s":""} · ${D.total} clubes`:"não aparece na classificação"}</span></div>
+          ${me && Object.keys(me.provas).length ? `<div class="tcard"><small>Pontos da equipa por prova</small>${racesHtml(me.provas)}</div>` : ""}
+        </div></div>
+        <div class="clubs">${D.rows.map(r=>`<div class="club ${r.scsc?"me":""}"><span>${r.pos}.º</span><span>${esc(r.clube)}</span>
+          <div class="bar"><i style="width:${(r.pts/max*100).toFixed(1)}%"></i></div><span class="pp">${fmtP(r.pts)}</span></div>`).join("")}</div>`;
+    }
+  }
+  return html;
+}
+
+function renderProvas(comps){
+  if(!comps.length) return `<div class="ghead"><div class="k">Resultados por prova</div><h2>Provas</h2><p>Ainda sem provas importadas.</p></div><div style="height:22px"></div>`;
+  if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
+  const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
+  const arr = c.atletas.filter(filt).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
+  const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
+  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Jovens":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCSC</p></div>
+    <div class="tabs" id="tabs" style="margin-top:14px">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Jovens":""}</button>`).join("")}</div>
+    <div class="sec"><div class="teams">
+      ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
+      <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>
+    </div></div>
+    ${arr.length ? `<div class="rows">${arr.map((a,i)=>`
+      <div class="row">${medal(i+1,false)}${avatar(a.nome, a.posEsc&&a.posEsc<=3?a.posEsc:null)}
+        <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(a.nome)}</div>
+          <div class="c"><span class="tag ${a.gen}"></span>${a.jovem ? `${ord(a.posEsc,a.gen)} ${escNome(a.esc)} de ${a.totalEsc}` : `${a.posEsc?ord(a.posEsc,a.gen)+" ":""}${escNome(a.esc)} · ${ord(a.posGen,a.gen)} ${a.gen==="F"?"feminina":"masculino"} de ${c.total[a.gen]}`}</div>
+          <div class="meta">${escCurto(a.esc)}${a.jovem?"":` · ${a.posGeral}.º geral`} · Nº ${esc(a.dorsal)}</div></div>
+        <div class="big"><b style="font-size:28px">${esc(fmtT(a.tempo))}</b><small>${a.ritmo?esc(a.ritmo)+" /km":""}</small></div></div>`).join("")}</div>`
+      : `<div class="empty">Sem atletas para estes filtros</div>`}`;
 }
 
 function render(){
   $("updated").textContent = new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
   $("epoca").textContent = epoca();
   const comps = [...db.comps].sort((a,b)=>b.data.localeCompare(a.data));
-  if(tab!=="epoca" && !comps.find(c=>c.id===tab)) tab="epoca";
+  const C = db.circuito;
 
-  // escalões (chips)
-  const escs=[...new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)))].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
-  $("escChips").innerHTML = escs.length>1 ? [["","Todos os escalões"],...escs.map(e=>[e,escNome(e)])].map(([v,l])=>
+  // escalões (chips): do circuito e das provas
+  const escs = new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)));
+  for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
+  const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
+  $("escChips").innerHTML = escArr.length>1 ? [["","Todos os escalões"],...escArr.map(e=>[e,escNome(e)])].map(([v,l])=>
     `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
 
-  // época
-  const season = new Map(); let part=0, pod=0;
-  for(const c of comps) for(const a of c.atletas.filter(filt)){
-    part++; if(a.posEsc&&a.posEsc<=3) pod++;
-    const k=a.nome+"|"+a.gen;
-    const s=season.get(k)||{nome:a.nome,gen:a.gen,esc:a.esc,n:0,pod:0,ouro:0,pts:0};
-    s.n++; s.esc=a.esc; s.pts+=pts(a); if(a.posEsc&&a.posEsc<=3) s.pod++; if(a.posEsc===1) s.ouro++;
-    season.set(k,s);
-  }
-  $("kComp").textContent=comps.length; $("kAtl").textContent=season.size; $("kPart").textContent=part; $("kPod").textContent=pod;
+  // números do topo: vêm da classificação geral
+  const indAll = ["F","M"].flatMap(g=>(C?.[g]?.ind?.rows||[]).filter(r=>r.scsc).map(r=>({...r,g})));
+  const best = indAll.sort((a,b)=>a.pos-b.pos)[0];
+  const col = g=>C?.[g]?.col?.rows.find(r=>r.scsc);
+  const escPod = ["F","M"].flatMap(g=>(C?.[g]?.esc?.rows||[]).filter(r=>r.scsc&&r.pos<=3)).length;
+  $("stats").innerHTML = [
+    [col("F")?col("F").pos+".º":"–","Coletiva femininos"],
+    [col("M")?col("M").pos+".º":"–","Coletiva masculinos"],
+    [indAll.length,"Atletas na geral"],
+    [best?ord(best.pos,best.g)+" "+best.g:"–","Melhor individual"],
+    [escPod,"Pódios por escalão"],
+  ].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join("");
 
-  // separadores
-  $("tabs").innerHTML = [`<button class="tab ${tab==="epoca"?"on":""}" data-t="epoca">Época</button>`,
-    ...comps.map(c=>`<button class="tab ${tab===c.id?"on":""}" data-t="${c.id}">${esc(c.nome.replace(/^[IVXLC]+ /,""))}${c.tipo==="jovem"?" · Jovens":""}</button>`)].join("");
-
-  let html="";
-  if(tab==="epoca"){
-    $("title").textContent = "Santacruzense — Atletismo";
-    const arr=[...season.values()].sort((a,b)=>b.pts-a.pts||b.ouro-a.ouro||b.n-a.n).map(s=>({
-      nome:s.nome, gen:s.gen, sub:"Santacruzense · "+escNome(s.esc), big:s.pts, bigSub:`${s.n}/${comps.length} provas`,
-      meta:`${escCurto(s.esc)} · ${s.n} prova${s.n>1?"s":""} · ${s.pod} pódio${s.pod!==1?"s":""}`}));
-    html = arr.length ? `
-      <div class="sec"><div class="sec-h"><h2>Pódio</h2><span>Geral · época ${epoca()}</span></div>${podium(arr)}</div>
-      <div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Classificação geral</h2><span>Soma dos pontos de todas as provas</span></div></div>
-      ${list(arr)}` : `<div class="empty">Ainda sem resultados.<br>Clica em <b>Importar PDF</b> para adicionar a primeira prova.</div>`;
-  } else {
-    const c = comps.find(x=>x.id===tab);
-    $("title").textContent = c.nome + (c.tipo==="jovem" ? " — Jovens" : "");
-    const jov = c.tipo==="jovem";
-    const arr=c.atletas.filter(filt).sort((a,b)=> jov ? a.esc.localeCompare(b.esc,undefined,{numeric:true})||a.posEsc-b.posEsc : a.posGeral-b.posGeral).map(a=>({
-      nome:a.nome, gen:a.gen, sub: a.jovem ? `${a.posEsc}.º ${escNome(a.esc)} ${a.gen==="F"?"femininos":"masculinos"} de ${a.totalEsc}`
-        : `${a.posEsc?a.posEsc+".º ":""}${escNome(a.esc)} · ${a.posGen}.º ${a.gen==="F"?"feminina":"masculino"} de ${c.total[a.gen]}`,
-      big:esc(fmtT(a.tempo)), bigSub:`${a.ritmo?a.ritmo+" /km":""}`,
-      meta:`${escCurto(a.esc)}${a.jovem?"":` · ${a.posGeral}.º geral`} · Nº ${esc(a.dorsal)} · +${pts(a)} pts`, posEsc:a.posEsc}));
-    const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
-    html = `
-      <div class="sec"><div class="sec-h"><h2>${esc(fmtD(c.data))}</h2><span>${c.total.F+c.total.M} classificados · ${c.atletas.length} SCSC</span></div>
-        <div class="teams">
-          ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${g==="F"?"femininos":"masculinos"}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
-          <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>
-        </div></div>
-      ${podEsc.length?`<div class="sec" style="padding-top:0"><div class="sec-h"><h2>Pódios</h2><span>Lugar no escalão</span></div>${podium(podEsc.map(p=>({...p,pos:p.posEsc})),99)}</div>`:""}
-      <div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Resultados SCSC</h2><span>${jov?"Por escalão":"Por ordem de chegada"}</span></div></div>
-      ${arr.length?list(arr,false):`<div class="empty">Sem atletas para estes filtros</div>`}`;
-  }
-  $("view").innerHTML = html;
-
-  // coletiva por prova
-  $("teamBox").innerHTML = comps.length ? `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Coletiva</h2><span>Lugar do SCSC em cada prova</span></div></div>
+  $("circBox").innerHTML = renderCirc();
+  $("provasBox").innerHTML = renderProvas(comps);
+  $("teamBox").innerHTML = comps.length ? `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Coletiva em cada prova</h2><span>Lugar do SCSC</span></div></div>
     ${comps.map(c=>`<div class="crow"><div class="nm"><b>${esc(c.nome)}${c.tipo==="jovem"?" · Jovens":""}</b><small>${esc(fmtD(c.data))}</small></div>
       ${["F","M"].map(g=>c.coletiva[g].pos?`<span class="pill ${g}">${c.coletiva[g].pos}.º ${g} · ${c.coletiva[g].equipas}</span>`:`<span class="pill no">${g} –</span>`).join("")}</div>`).join("")}` : "";
 }
 
 /* ===================== INTERAÇÃO ===================== */
-$("tabs").onclick = e=>{ const b=e.target.closest(".tab"); if(b){ tab=b.dataset.t; render(); } };
+document.addEventListener("click", e=>{
+  const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; render(); return; }
+  const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
+});
 $("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; gen=b.dataset.g;
   [...$("genChips").children].forEach(x=>x.classList.toggle("on",x===b)); render(); };
 $("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF=b.dataset.e; render(); } };
 $("q").oninput = render;
-$("btnRules").onclick = ()=>{
-  $("rulesTbl").innerHTML = PONTOS.map((p,i)=>`<tr><td>${i+1}.º no escalão</td><td><b>${p}</b> pts</td></tr>`).join("")
-    + `<tr><td>${PONTOS.length+1}.º ou pior / participação</td><td><b>${PONTOS_PARTICIPACAO}</b> pts</td></tr>`;
-  $("rules").showModal();
-};
+$("btnRules").onclick = ()=>$("rules").showModal();
 
 $("btnAdmin").onclick = ()=>{ pending=null; $("parseMsg").textContent=""; $("parseForm").hidden=true; $("btnSave").disabled=true; $("dlg").showModal(); };
 const drop = $("drop");
 drop.onclick = ()=>$("pdfIn").click();
-$("pdfIn").onchange = e=>{ const f=e.target.files[0]; if(f) handlePdf(f); e.target.value=""; };
+$("pdfIn").onchange = e=>{ const f=[...e.target.files]; if(f.length) handleFiles(f); e.target.value=""; };
 drop.ondragover = e=>{ e.preventDefault(); drop.classList.add("over"); };
 drop.ondragleave = ()=>drop.classList.remove("over");
-drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); const f=e.dataTransfer.files[0]; if(f) handlePdf(f); };
+drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); const f=[...e.dataTransfer.files].filter(x=>/pdf$/i.test(x.name)||x.type==="application/pdf"); if(f.length) handleFiles(f); };
 $("frm").onsubmit = ev=>{
   if(ev.submitter?.value!=="ok" || !pending) return;
-  const comp = {...pending, nome:$("cNome").value.trim()||pending.nome, data:$("cData").value||pending.data};
-  // mesma prova = mesmo nome, data e tipo (o PDF jovem e o principal ficam separados)
-  const i = db.comps.findIndex(c=>c.nome===comp.nome && c.data===comp.data && (c.tipo||"absoluto")===comp.tipo);
-  comp.id = i>=0 ? db.comps[i].id : crypto.randomUUID();
-  if(i>=0) db.comps[i]=comp; else db.comps.push(comp);
-  tab = comp.id; pending = null; save();
+  for(const c of pending.circ){
+    db.circuito ??= {};
+    if(c.nome) db.circuito.nome = c.nome;
+    if(c.impresso) db.circuito.impresso = c.impresso;
+    db.circuito[c.g] ??= {};
+    db.circuito[c.g][c.tipo] = {total:c.total, porEsc:c.porEsc, rows: c.tipo==="col" ? c.rows : c.rows.filter(r=>r.scsc || (c.tipo==="ind" && r.pos<=3))};
+    ctab = "ind";
+  }
+  pending.provas.forEach((p,i)=>{
+    const comp = {...p};
+    if(pending.provas.length===1){ comp.nome = $("cNome").value.trim()||p.nome; comp.data = $("cData").value||p.data; }
+    // mesma prova = mesmo nome, data e tipo (o PDF jovem e o principal ficam separados)
+    const k = db.comps.findIndex(c=>c.nome===comp.nome && c.data===comp.data && (c.tipo||"absoluto")===comp.tipo);
+    comp.id = k>=0 ? db.comps[k].id : crypto.randomUUID();
+    if(k>=0) db.comps[k]=comp; else db.comps.push(comp);
+    tab = comp.id;
+  });
+  pending = null; save();
 };
 $("btnDelete").onclick = ()=>{
-  const c = db.comps.find(x=>x.id===tab); if(!c){ alert("Abre primeiro o separador da prova que queres apagar."); return; }
-  if(confirm(`Apagar "${c.nome}" (${fmtD(c.data)})?`)){ db.comps = db.comps.filter(x=>x.id!==tab); tab="epoca"; save(); }
+  const c = db.comps.find(x=>x.id===tab); if(!c){ alert("Abre primeiro, em Resultados por prova, a prova que queres apagar."); return; }
+  if(confirm(`Apagar "${c.nome}" (${fmtD(c.data)})?`)){ db.comps = db.comps.filter(x=>x.id!==tab); tab=null; save(); }
 };
 $("btnExport").onclick = ()=>{
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:"application/json"}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));
   a.download="dados.json"; a.click();
 };
 $("btnImport").onclick = ()=>$("jsonIn").click();

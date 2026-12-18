@@ -246,9 +246,8 @@
 
 <section class="hero"><div class="wrap">
   <div class="chips" id="genChips">
-    <button class="chip on" data-g=""><i style="background:var(--acc)"></i>Todos</button>
-    <button class="chip" data-g="F"><i style="background:var(--f)"></i>Femininos</button>
-    <button class="chip" data-g="M"><i style="background:var(--m)"></i>Masculinos</button>
+    <button class="chip on" data-g="F" aria-pressed="true"><i style="background:var(--f)"></i>Femininos</button>
+    <button class="chip on" data-g="M" aria-pressed="true"><i style="background:var(--m)"></i>Masculinos</button>
   </div>
   <div class="chips" id="escChips" style="margin-top:10px"></div>
 </div></section>
@@ -778,8 +777,14 @@ document.addEventListener("click", e=>{
   const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; render(); return; }
   const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
 });
-$("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; gen=b.dataset.g;
-  [...$("genChips").children].forEach(x=>x.classList.toggle("on",x===b)); render(); };
+// Femininos e Masculinos são interruptores: ambos ligados = os dois; nunca os dois desligados
+$("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return;
+  const g = b.dataset.g, outro = g==="F" ? "M" : "F";
+  if(gen==="") gen = outro;            // os dois ligados → desliga este
+  else if(gen===g) return;             // é o único ligado: não deixa ficar vazio
+  else gen = "";                       // estava desligado → volta a ligar
+  [...$("genChips").children].forEach(x=>{ const on = !gen || x.dataset.g===gen; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); });
+  render(); };
 $("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF=b.dataset.e; render(); } };
 document.addEventListener("click", e=>{ if(e.target.closest("#btnRules")) $("rules").showModal(); });
 $("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };

@@ -27,10 +27,10 @@
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn.danger{background:#fff;color:#c0392b;border:1px solid var(--line)}
   .btn:disabled{opacity:.5;cursor:default}
-  .now{flex:1;display:flex;align-items:center;gap:16px;flex-wrap:nowrap;min-width:0}
+  .now{flex:1 1 100%;display:flex;align-items:center;gap:16px;flex-wrap:nowrap;min-width:0}
+  .top .wrap > .clock{margin-left:auto;flex:none}
   .clock .ds{display:none}
   .now .next{flex:0 1 auto;min-width:0}
-  .now .clock{margin-left:auto;flex:none}
   .clock{text-align:right;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;line-height:1.35;white-space:nowrap}
   .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1;font-variant-numeric:tabular-nums}
   .next{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 14px 7px 10px;color:#fff;cursor:pointer;text-align:left;max-width:none}
@@ -40,7 +40,6 @@
   .cd span b{font-size:20px;letter-spacing:0;font-variant-numeric:tabular-nums;opacity:1;line-height:1.1}
   .cd.live{font-size:12px;letter-spacing:.14em;text-transform:uppercase;align-items:center;color:var(--eyebrow);font-weight:600}
   .next .t{flex:0 1 auto}
-  @media (max-width:980px){ .now{flex-basis:100%} }
   .next .d{flex:none;width:42px;text-align:center;border-radius:9px;background:var(--acc);padding:3px 0;line-height:1.05}
   .next .d small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
   .next .d b{font-size:18px}
@@ -203,14 +202,15 @@
     .wrap{padding:0 14px}
     .top .wrap{gap:10px;padding-top:10px;padding-bottom:12px}
     /* próxima prova, contagem e hora sempre na mesma linha, em tamanho compacto */
-    .now{gap:8px}
-    .next{padding:6px 8px;gap:7px;border-radius:12px}
-    .next .d{width:32px;border-radius:7px}.next .d small{font-size:7.5px}.next .d b{font-size:14px}
-    .next .t{font-size:8.5px;letter-spacing:.07em}.next .t b{font-size:12px}
-    .cd{gap:1px;margin-left:4px;padding-left:6px}
-    .cd span{min-width:clamp(18px,6vw,24px);font-size:6.5px;letter-spacing:.04em}
-    .cd span b{font-size:clamp(12px,3.8vw,15px)}
-    .clock{font-size:8px;letter-spacing:.08em}.clock b{font-size:clamp(12px,3.8vw,15px)}
+    .now .next{flex:1 1 auto}
+    .next{padding:7px 10px;gap:9px;border-radius:12px}
+    .next .d{width:36px;border-radius:8px}.next .d small{font-size:8px}.next .d b{font-size:16px}
+    .next .t{font-size:clamp(8px,2.5vw,10px);letter-spacing:.07em}.next .t b{font-size:clamp(12px,3.9vw,15px)}
+    .cd{gap:2px;margin-left:auto;padding-left:8px}
+    .cd span{min-width:clamp(20px,6.6vw,28px);font-size:clamp(6.5px,2vw,8px);letter-spacing:.04em}
+    .cd span b{font-size:clamp(14px,4.6vw,18px)}
+    .clock{font-size:clamp(8px,2.4vw,9.5px);letter-spacing:.08em}.clock b{font-size:clamp(14px,4.4vw,17px)}
+    .brand{font-size:clamp(14px,4.5vw,17px)}.brand .mk{width:38px;height:38px}
     .clock .dl{display:none}.clock .ds{display:inline}
     .hero{padding:0 0 70px}
     main.wrap{margin-top:-58px}
@@ -276,11 +276,11 @@
 <body>
 <div class="top"><div class="wrap">
   <div class="brand"><img class="mk" src="logo.png" alt="Emblema do Sporting Club Santacruzense"><div>S.C. Santacruzense<small>Secção de Atletismo</small></div></div>
+  <div class="clock" id="clock"></div>
+  <button class="btn acc" id="btnAdmin" hidden>Importar PDF</button>
   <div class="now">
     <button class="next" id="next" title="Ver calendário de provas"></button>
-    <div class="clock" id="clock"></div>
   </div>
-  <button class="btn acc" id="btnAdmin" hidden>Importar PDF</button>
 </div></div>
 
 <section class="hero"></section>

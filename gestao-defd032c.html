@@ -398,14 +398,16 @@ const T = "(\\d{1,2}:\\d{2}:\\d{2}(?:[.,]\\d+)?|DNF|DQ|DNS)";
 const RE_MAIN = new RegExp(`^(\\d+)º (\\d+)º (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: ${T})?(?: (\\d{1,2}:\\d{2}))?$`);
 const RE_ESC  = new RegExp(`^(\\d+)ª (\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}`);
 // Escalões jovens: cada escalão é uma corrida própria, só com o lugar no escalão
-const RE_JOVEM = new RegExp(`^(\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: (\\d{1,2}:\\d{2}))?$`);
+// nos jovens o tempo pode vir como 0:01:54 ou só 01:54
+const TJ = "(\\d{1,2}:\\d{2}(?::\\d{2})?(?:[.,]\\d+)?|DNF|DQ|DNS)";
+const RE_JOVEM = new RegExp(`^(\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${TJ}(?: (\\d{1,2}:\\d{2}))?$`);
 const RE_TEAM = /(\d+)º (\S+) (\d+) pts/g;
 
 function parseResults(pages, fileName){
   const isClub = c=>CLUBES.includes(c.toUpperCase());
   const ath = new Map();               // dorsal -> atleta SCSC
   const total = {F:0,M:0}, totalEsc = {};
-  let jovem = 0;
+  let jovem = 0, princ = 0;
   const team = {F:[],M:[]};
   const lineCount = {};
   let dataTxt = null;
@@ -420,7 +422,7 @@ function parseResults(pages, fileName){
       if(!dataTxt){ const m = l.match(/(\d{1,2}) de ([a-zç]+) de (\d{4})/i); if(m && MESES[m[2].toLowerCase()]) dataTxt = `${m[3]}-${String(MESES[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
       let m;
       if((m = l.match(RE_MAIN)) && gen){
-        total[gen]++;
+        total[gen]++; princ++;
         if(isClub(m[8])){
           ath.set(m[3], {...(ath.get(m[3])||{}), dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen,
             posGen:+m[1], posGeral:+m[2], tempo:m[9], tempoReal:m[10]||"", ritmo:m[11]||""});
@@ -428,7 +430,7 @@ function parseResults(pages, fileName){
       } else if((m = l.match(RE_ESC)) && isClub(m[8])){
         const a = ath.get(m[3]) || {dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen, tempo:m[9]};
         a.posEsc = +m[1]; ath.set(m[3], a);
-      } else if((m = l.match(RE_JOVEM)) && gen){
+      } else if((m = l.match(RE_JOVEM)) && gen && m[1]!=="9999" && !/^D/.test(m[8])){   // 9999º = desistentes
         jovem++; total[gen]++;
         const k = gen+"|"+m[6]; totalEsc[k] = (totalEsc[k]||0)+1;
         if(isClub(m[7])) ath.set(m[2]+"|"+m[6], {dorsal:m[2], nome:m[3], ano:+m[5], esc:m[6], gen,
@@ -452,7 +454,7 @@ function parseResults(pages, fileName){
   }
   // nos jovens, o total de cada atleta é o número de classificados no seu escalão
   for(const a of ath.values()) if(a.jovem) a.totalEsc = totalEsc[a.gen+"|"+a.esc];
-  return {nome, data:dataTxt || new Date().toISOString().slice(0,10), tipo: jovem ? "jovem" : "absoluto", total, coletiva,
+  return {nome, data:dataTxt || new Date().toISOString().slice(0,10), tipo: jovem > princ ? "jovem" : "absoluto", total, coletiva,
           atletas:[...ath.values()].filter(a=>a.posGen).sort((a,b)=>a.gen.localeCompare(b.gen)||a.posGen-b.posGen), ficheiro:fileName};
 }
 
@@ -563,7 +565,14 @@ async function handleFiles(files){
       } else {
         const res = parseResults(pages.map(p=>p.map(l=>({t:l.t,left:l.left,right:l.right}))), f.name);
         if(!res.total.F && !res.total.M) throw new Error("não encontrei resultados neste PDF");
-        pending.provas.push(res);
+        if(!res.atletas.length && res.coletiva.F.pos==null && res.coletiva.M.pos==null){
+          msg.push(`↳ <b>${esc(f.name)}</b> — ${esc(res.nome)}${res.tipo==="jovem"?" (jovens)":""}: sem atletas nem equipa SCSC, não adicionado`); continue; }
+        // mesma prova repetida (ex.: reclassificação de um campeonato): fica a que tem mais classificados
+        const tot = r=>(r.total?.F||0)+(r.total?.M||0);
+        const dup = pending.provas.findIndex(p=>p.nome===res.nome && p.data===res.data && p.tipo===res.tipo);
+        if(dup>=0){ const [a,b] = tot(res)>tot(pending.provas[dup]) ? [res,pending.provas[dup]] : [pending.provas[dup],res];
+          pending.provas[dup] = a; msg.push(`↳ <b>${esc(b.ficheiro)}</b> é uma classificação parcial de ${esc(a.nome)}: ignorado`); }
+        else pending.provas.push(res);
         msg.push(`✓ <b>${esc(f.name)}</b> — Prova: ${esc(res.nome)}${res.tipo==="jovem"?" (jovens)":""}, ${res.atletas.length} atleta(s) SCSC`);
       }
     }catch(e){ console.error(e); msg.push(`<span class="err">✗ ${esc(f.name)}: ${esc(e.message||e)}</span>`); }
@@ -815,6 +824,8 @@ $("frm").onsubmit = ev=>{
     // mesma prova = mesmo nome, data e tipo (o PDF jovem e o principal ficam separados)
     const k = db.comps.findIndex(c=>c.nome===comp.nome && c.data===comp.data && (c.tipo||"absoluto")===comp.tipo);
     comp.id = k>=0 ? db.comps[k].id : crypto.randomUUID();
+    const tot = r=>(r.total?.F||0)+(r.total?.M||0);
+    if(k>=0 && db.comps[k].ficheiro!==comp.ficheiro && tot(comp) < tot(db.comps[k])) return;   // não troca a prova completa por uma parcial
     if(k>=0) db.comps[k]=comp; else db.comps.push(comp);
     tab = comp.id;
   });

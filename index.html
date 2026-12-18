@@ -290,6 +290,7 @@
   .acts div{display:flex;gap:8px;flex-wrap:wrap}
   @media (max-width:640px){.who .n{font-size:16px}.big b{font-size:26px}.row{padding:12px 14px}.sec{padding:18px 14px 6px}.row .av{display:none}.club{grid-template-columns:30px 70px 1fr 56px}}
 </style>
+<link rel="preload" as="image" href="patrocinadores/municipio-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/farmacia-lobosmar.webp"><link rel="preload" as="image" href="patrocinadores/centro-ortopedico-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/madeira-coffee-roasters.webp">
 </head>
 <body>
 <div class="top"><div class="wrap">
@@ -376,6 +377,7 @@ const KEY = "scsc-atletismo-v2";
 const ADMIN = /\/gestao-[^/]*\.html$/.test(location.pathname) || location.protocol==="file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const DADOS_URL = "dados.json";
 const FOTOS_URL = "fotos.json";               // [{foto, mini, legenda, data}]
+const PATROCINIOS_INI = [{"nome": "Município de Santa Cruz", "logo": "patrocinadores/municipio-santa-cruz.webp", "url": "", "principal": true}, {"nome": "Farmácia LobosMar", "logo": "patrocinadores/farmacia-lobosmar.webp", "url": "", "principal": true}, {"nome": "Centro Ortopédico Santa Cruz", "logo": "patrocinadores/centro-ortopedico-santa-cruz.webp", "url": "", "principal": true}, {"nome": "Madeira Coffee Roasters", "logo": "patrocinadores/madeira-coffee-roasters.webp", "url": "", "principal": true}];
 const PATROCINIOS_URL = "patrocinios.json";   // [{nome, logo, url, principal}]
 const REFRESH_S = 60;
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
@@ -741,12 +743,14 @@ $("fotoDlg").addEventListener("keydown", e=>{ if(e.key==="ArrowLeft") verFoto(fo
 /* ---------- patrocínios ---------- */
 let patrocinios = [];
 async function loadPatrocinios(){
+  // mostra logo a lista embutida (rápido); depois atualiza com patrocinios.json
+  if(!patrocinios.length){ patrocinios = PATROCINIOS_INI; renderSpons(); }
   try{ const r = await fetch(PATROCINIOS_URL+"?t="+Date.now(), {cache:"no-store"}); if(r.ok) patrocinios = (await r.json()).filter(p=>p && p.logo); }catch{}
   renderSpons();
 }
 function renderSpons(){
   const el = $("spons");
-  const one = p=>{ const img = `<img src="${esc(p.logo)}" alt="${esc(p.nome||"Patrocinador")}" loading="lazy">`;
+  const one = p=>{ const img = `<img src="${esc(p.logo)}" alt="${esc(p.nome||"Patrocinador")}" decoding="async">`;
     return /^https:\/\//.test(p.url||"") ? `<a class="sp" href="${esc(p.url)}" target="_blank" rel="noopener" title="${esc(p.nome||"")}">${img}</a>` : `<span class="sp" title="${esc(p.nome||"")}">${img}</span>`; };
   if(!patrocinios.length){
     if(!ADMIN){ el.hidden = true; return; }

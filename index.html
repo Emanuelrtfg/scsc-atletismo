@@ -30,9 +30,26 @@
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn.danger{background:#fff;color:#c0392b;border:1px solid var(--line)}
   .btn:disabled{opacity:.5;cursor:default}
-  .live{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;opacity:.8}
-  .dot{width:8px;height:8px;border-radius:50%;background:#ff5a5f;animation:p 1.4s infinite}
-  @keyframes p{0%{box-shadow:0 0 0 0 rgba(255,90,95,.6)}70%{box-shadow:0 0 0 8px rgba(255,90,95,0)}100%{box-shadow:none}}
+  .now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .clock{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;line-height:1.35;white-space:nowrap}
+  .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1}
+  .next{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 14px 7px 10px;color:#fff;cursor:pointer;text-align:left;max-width:340px}
+  .next:hover{background:rgba(255,255,255,.12)}
+  .next .d{flex:none;width:42px;text-align:center;border-radius:9px;background:var(--acc);padding:3px 0;line-height:1.05}
+  .next .d small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+  .next .d b{font-size:18px}
+  .next .t{min-width:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+  .next .t b{display:block;font-size:14px;letter-spacing:.02em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal{max-height:65vh;overflow:auto;margin:0 -6px}
+  .cal .ev{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+  .cal .ev.past{opacity:.45}
+  .cal .ev.nx{background:rgba(47,179,109,.1);border-radius:10px}
+  .cal .ev .dt{font-weight:600;font-size:14px}.cal .ev .dt small{display:block;font-weight:400;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .cal .ev .nm{font-size:14px}.cal .ev .nm small{display:block;color:var(--mut);font-size:12px}
+  .cal .tg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .cal .tg span{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:#eef1f4;color:#3b444d}
+  .cal .tg .mc{background:rgba(47,179,109,.15);color:var(--acc-d)}
+  .cal h4{margin:16px 6px 6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 
   /* ---------- herói ---------- */
   .hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 45%,#9fb0c0 80%,var(--page) 100%);color:#fff;padding:36px 0 120px}
@@ -149,7 +166,10 @@
   <div class="brand"><img class="mk" src="logo.png" alt="Emblema do Sporting Club Santacruzense"><div>SANTACRUZENSE<small>ATLETISMO</small></div></div>
   <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" placeholder="Atletas, provas"></label>
-  <div class="live"><span class="dot"></span>AO VIVO <b id="updated">--:--</b></div>
+  <div class="now">
+    <div class="clock" id="clock"></div>
+    <button class="next" id="next" title="Ver calendário de provas"></button>
+  </div>
   <button class="btn acc" id="btnAdmin">Importar PDF</button>
 </div></div>
 
@@ -180,7 +200,7 @@
 <dialog id="dlg">
   <form method="dialog" id="frm">
     <h3>Importar PDFs</h3>
-    <div class="drop" id="drop">Arrasta para aqui os PDFs (podes largar vários de uma vez)<br><small>Classificações gerais (individual, escalões, coletiva) ou resultados de uma prova</small></div>
+    <div class="drop" id="drop">Arrasta para aqui os PDFs (podes largar vários de uma vez)<br><small>Classificações gerais (individual, escalões, coletiva), resultados de uma prova ou o quadro de provas</small></div>
     <input type="file" id="pdfIn" accept="application/pdf" multiple hidden>
     <div id="parseMsg" class="msg"></div>
     <div id="parseForm" hidden>
@@ -202,6 +222,12 @@
     </div>
     <input type="file" id="jsonIn" accept="application/json" hidden>
   </form>
+</dialog>
+
+<dialog id="calDlg">
+  <h3>Calendário de provas</h3>
+  <div class="cal" id="cal"></div>
+  <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
 </dialog>
 
 <dialog id="rules">
@@ -441,14 +467,19 @@ function parseCircuito(pages){
 
 /* ---------- importar vários PDFs ---------- */
 async function handleFiles(files){
-  pending = {circ:[], provas:[], erros:[]};
+  pending = {circ:[], provas:[], cal:null};
   $("parseForm").hidden = true; $("btnSave").disabled = true;
   const msg = [];
   for(const f of files){
     $("parseMsg").textContent = `A ler ${f.name}…`;
     try{
       const pages = await pdfPages(f);
-      if(isCircuito(pages)){
+      if(isCalendario(pages)){
+        const cal = parseCalendario(pages);
+        if(!cal.provas.length) throw new Error("não encontrei provas no calendário");
+        pending.cal = cal;
+        msg.push(`✓ <b>${esc(f.name)}</b> — Calendário: ${cal.provas.filter(p=>!p.fora).length} provas do circuito + ${cal.provas.filter(p=>p.fora).length} outras`);
+      } else if(isCircuito(pages)){
         const c = parseCircuito(pages);
         if(!c.g) throw new Error("não percebi se é femininos ou masculinos");
         pending.circ.push(c);
@@ -466,7 +497,61 @@ async function handleFiles(files){
   }
   $("parseMsg").innerHTML = msg.join("<br>");
   if(pending.provas.length===1){ $("cNome").value = pending.provas[0].nome; $("cData").value = pending.provas[0].data; $("parseForm").hidden = false; }
-  $("btnSave").disabled = !(pending.circ.length || pending.provas.length);
+  $("btnSave").disabled = !(pending.circ.length || pending.provas.length || pending.cal);
+}
+
+/* ---------- calendário (quadro de provas) ---------- */
+const MES3 = {jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+const RE_CAL = /^(\d{1,2})\/(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\s*(segunda|terça|quarta|quinta|sexta|sábado|domingo)\s*(.+?)\s+(\d[\d.,\-]*\s?(?:k|m)(?![a-zà-ú]))(.*)$/i;
+function isCalendario(pages){ return /QUADRO DE PROVAS/i.test(pages.slice(0,1).flat().map(l=>l.t).join(" ")); }
+function parseCalendario(pages){
+  const all = pages.flat().map(l=>l.t).join("\n");
+  const ep = all.match(/(\d{4})\/(\d{4})/); const y0 = ep ? +ep[1] : new Date().getFullYear();
+  const atual = (all.match(/Actualizado em:\s*([\w-]+)/i)||[])[1] || "";
+  const provas = []; let fora = false;
+  for(const pg of pages) for(const l of pg){
+    if(/Outras Provas/i.test(l.t)) fora = true;
+    const m = l.t.match(RE_CAL); if(!m) continue;
+    const mes = MES3[m[2].toLowerCase()], ano = mes>=10 ? y0 : y0+1;   // época: out→dez no 1.º ano, jan→set no 2.º
+    const resto = m[6];
+    provas.push({data:`${ano}-${String(mes).padStart(2,"0")}-${m[1].padStart(2,"0")}`, nome:m[4].replace(/\s+/g," ").trim(),
+      km:m[5].replace(/\s+/g," ").trim(), mc:!fora && /\bMC\b/.test(resto), coletiva:/Coletiva/i.test(resto),
+      jovens:!fora && /\bok\b/i.test(resto), cr:/\bCR\b|C\. ?R\./.test(m[4]), fora});
+  }
+  provas.sort((a,b)=>a.data.localeCompare(b.data));
+  return {epoca: ep ? ep[0] : "", atualizado: atual, provas};
+}
+const hojeISO = ()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dDate = s=>new Date(s+"T12:00");
+function tick(){
+  const d = new Date();
+  const dia = d.toLocaleDateString("pt-PT",{weekday:"long"});
+  $("clock").innerHTML = `${esc(dia)} · ${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})}</b>`;
+  if($("next").dataset.dia !== hojeISO()) renderNext();
+}
+function renderNext(){
+  const el = $("next"); el.dataset.dia = hojeISO();
+  const ps = (db.calendario?.provas||[]).filter(p=>!p.fora);
+  const nx = ps.find(p=>p.data>=hojeISO());
+  if(!nx){ el.style.display = ps.length ? "" : "none"; el.innerHTML = `<div class="t">Calendário<b>Ver provas</b></div>`; return; }
+  el.style.display = "";
+  const dd = dDate(nx.data), dias = Math.round((dd - dDate(hojeISO()))/864e5);
+  const quando = dias===0 ? "Hoje" : dias===1 ? "Amanhã" : `Daqui a ${dias} dias`;
+  el.innerHTML = `<div class="d"><small>${dd.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}</small><b>${dd.getDate()}</b></div>
+    <div class="t">Próxima prova · ${quando}<b>${esc(nx.nome)}</b>${esc(dd.toLocaleDateString("pt-PT",{weekday:"long"}))} · ${esc(nx.km)}${nx.coletiva?" · coletiva":""}</div>`;
+}
+function renderCal(){
+  const C = db.calendario; const h = hojeISO();
+  if(!C){ $("cal").innerHTML = `<div class="empty">Ainda sem calendário. Importa o PDF do quadro de provas.</div>`; return; }
+  const nx = C.provas.find(p=>!p.fora && p.data>=h);
+  const row = p=>{ const d=dDate(p.data); return `<div class="ev ${p.data<h?"past":""} ${p===nx?"nx":""}">
+    <div class="dt">${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<small>${d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","")}</small></div>
+    <div class="nm">${esc(p.nome)}<small>${esc(p.km)}</small></div>
+    <div class="tg">${p.mc?'<span class="mc">MC</span>':""}${p.coletiva?"<span>Coletiva</span>":""}${p.jovens?"<span>Jovens</span>":""}${p.cr?"<span>CR</span>":""}</div></div>`; };
+  $("cal").innerHTML = `<div class="small" style="color:var(--mut);font-size:12px;margin:0 6px 8px">Madeira a Correr ${esc(C.epoca)}${C.atualizado?` · atualizado a ${esc(C.atualizado)}`:""}</div>`
+    + C.provas.filter(p=>!p.fora).map(row).join("")
+    + (C.provas.some(p=>p.fora) ? `<h4>Outras provas (fora do circuito)</h4>` + C.provas.filter(p=>p.fora).map(row).join("") : "");
+  setTimeout(()=>$("cal").querySelector(".nx")?.scrollIntoView({block:"center"}), 50);
 }
 
 /* ===================== RENDER ===================== */
@@ -556,7 +641,7 @@ function renderProvas(comps){
 }
 
 function render(){
-  $("updated").textContent = new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+  renderNext();
   $("epoca").textContent = epoca();
   const comps = [...db.comps].sort((a,b)=>b.data.localeCompare(a.data));
   const C = db.circuito;
@@ -585,6 +670,7 @@ $("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; g
 $("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF=b.dataset.e; render(); } };
 $("q").oninput = render;
 $("btnRules").onclick = ()=>$("rules").showModal();
+$("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };
 
 $("btnAdmin").onclick = ()=>{ pending=null; $("parseMsg").textContent=""; $("parseForm").hidden=true; $("btnSave").disabled=true; $("dlg").showModal(); };
 const drop = $("drop");
@@ -595,6 +681,7 @@ drop.ondragleave = ()=>drop.classList.remove("over");
 drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); const f=[...e.dataTransfer.files].filter(x=>/pdf$/i.test(x.name)||x.type==="application/pdf"); if(f.length) handleFiles(f); };
 $("frm").onsubmit = ev=>{
   if(ev.submitter?.value!=="ok" || !pending) return;
+  if(pending.cal) db.calendario = pending.cal;
   for(const c of pending.circ){
     db.circuito ??= {};
     if(c.nome) db.circuito.nome = c.nome;
@@ -629,6 +716,7 @@ $("jsonIn").onchange = async e=>{
 };
 
 render();
+tick(); setInterval(tick, 1000);
 pullShared();
 setInterval(pullShared, REFRESH_S*1000);
 </script>

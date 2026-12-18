@@ -717,7 +717,9 @@ function renderSpons(){
 function renderDash(){
   if(!db.comps.length) return "";
   const parts = db.comps.flatMap(c=>c.atletas.filter(filt).map(a=>({...a, c})));
-  const nAtl = new Set(parts.map(a=>a.nome)).size, nProv = new Set(parts.map(a=>a.c.id)).size;
+  const nAtl = new Set(parts.map(a=>a.nome)).size;
+  // a corrida dos jovens e a principal no mesmo dia contam como uma só prova
+  const nProv = new Set(parts.map(a=>a.c.data+"|"+nomeCurto(a.c.nome))).size, nCorr = new Set(parts.map(a=>a.c.id)).size;
   const pod = [1,2,3].map(p=>parts.filter(a=>a.posEsc===p).length), nPod = pod[0]+pod[1]+pod[2];
   const top10 = parts.filter(a=>a.posEsc && a.posEsc<=10).length;
   const gs = gen ? [gen] : ["F","M"];
@@ -734,7 +736,7 @@ function renderDash(){
       ${kpi("Vitórias", pod[0], `<span>1.º lugar no escalão</span>`)}
       ${kpi("Top 10", top10, `<span>de ${parts.length} resultado${parts.length!==1?"s":""}</span>`)}
       ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
-      ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}</span>`)}
+      ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` (${nCorr} corridas)`:""}</span>`)}
       ${best ? kpi("Melhor na geral", ord(best.posGen,best.gen), `<span>${esc(best.nome)} · ${esc(nomeCurto(best.c.nome))}</span>`) : ""}
     </div>
     <div class="dist"><h3>Lugares no escalão</h3>

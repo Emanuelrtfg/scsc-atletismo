@@ -181,7 +181,7 @@
   .dist .bar i{width:100%;max-width:120px;border-radius:6px 6px 2px 2px;background:#d3dae1;min-height:3px}
   .dist .bar small{font-size:12px;color:var(--mut);margin-top:6px}
   /* faixa de fotos das provas (lista em fotos.json) */
-  .fotos{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px 20px;margin-bottom:22px}
+  .fotos{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:16px;margin-bottom:22px}
   .fotos .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:14px}
   .fotos .strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:2px}
   .fotos .strip::-webkit-scrollbar{display:none}
@@ -720,9 +720,9 @@ async function loadFotos(){
   const el = $("fotos");
   if(!fotos.length){ el.hidden = true; return; }
   el.hidden = false;
-  el.innerHTML = `<div class="k">Fotos das provas</div><div class="strip">${fotos.map((f,i)=>`
-    <button class="ft" data-i="${i}"><img src="${esc(f.mini||f.foto)}" alt="${esc(f.legenda||"Foto de prova")}" loading="lazy">
-      <span>${esc(f.legenda||"")}</span>${f.data?`<small>${esc(fmtD(f.data))}</small>`:""}</button>`).join("")}</div>`;
+  // só as fotos, sem título nem legendas (a legenda aparece ao ampliar)
+  el.innerHTML = `<div class="strip">${fotos.map((f,i)=>`
+    <button class="ft" data-i="${i}" aria-label="Ampliar foto: ${esc(f.legenda||"foto de prova")}"><img src="${esc(f.mini||f.foto)}" alt="${esc(f.legenda||"Foto de prova")}" loading="lazy"></button>`).join("")}</div>`;
 }
 function verFoto(i){
   fotoI = (i + fotos.length) % fotos.length; const f = fotos[fotoI];

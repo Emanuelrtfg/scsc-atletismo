@@ -675,7 +675,7 @@ function renderSpons(){
   if(!patrocinios.length){
     if(!ADMIN){ el.hidden = true; return; }
     el.hidden = false;   // na gestão mostra o espaço reservado
-    el.innerHTML = `<div class="k">Os nossos patrocinadores</div><div class="track">${'<span class="sp ph">Logótipo</span>'.repeat(5)}</div>
+    el.innerHTML = `<div class="k">Com o apoio de</div><div class="track">${'<span class="sp ph">Logótipo</span>'.repeat(5)}</div>
       <div class="hint">Só visível na gestão: a faixa aparece ao público quando houver logótipos em patrocinios.json.</div>`;
     return;
   }
@@ -684,7 +684,7 @@ function renderSpons(){
   const vezes = Math.max(1, Math.ceil(2000 / (lista.length * 200)));   // repete para encher ecrãs largos
   const grupo = Array.from({length:vezes}, ()=>lista).flat();
   el.hidden = false;
-  el.innerHTML = `<div class="k">Os nossos patrocinadores</div>
+  el.innerHTML = `<div class="k">Com o apoio de</div>
     <div class="lane"><div class="track roll">${[...grupo, ...grupo].map(one).join("")}</div></div>`;
   // velocidade constante (~35 px por segundo), medida depois de os logótipos carregarem
   const tr = el.querySelector(".track");

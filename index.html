@@ -224,7 +224,8 @@
     .tabs{padding:10px}
     .tab{padding:8px 14px}
     .sec{padding:16px 14px 6px}
-    .sec-h h2,.sec-h h3{font-size:19px}
+    .sec-h h2,.sec-h h3{font-size:clamp(16px,5vw,19px)}
+    .sec-h{flex-wrap:nowrap;align-items:center;gap:8px}.sec-h > span{font-size:clamp(8px,2.55vw,9.5px);letter-spacing:clamp(.02em,.3vw,.08em);white-space:nowrap;text-align:right}
     .row{position:relative;gap:10px;padding:12px 14px;align-items:flex-start}
     .medal{min-width:34px;height:34px;font-size:13px}
     .row .av{display:none}

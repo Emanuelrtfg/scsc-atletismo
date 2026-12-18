@@ -732,7 +732,7 @@ function renderDash(){
       ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
       ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` (${nCorr} corridas)`:""}</span>`)}
     </div>
-    <div class="dist"><h3>Pódios no escalão</h3>
+    <div class="dist"><h3>Pódios gerais (em todos os escalões)</h3>
       <div class="bars">${dist.map((n,i)=>`<div class="bar"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%;${i<3&&n?`background:${cores[i]}`:""}"></i><small>${i+1}.º</small></div>`).join("")}</div>
     </div>`;
 }

@@ -163,6 +163,55 @@
   .sp.ph{width:130px;border:2px dashed #d5dbe1;border-radius:12px;color:var(--mut);font-size:12px}
   .spons .hint{text-align:center;color:var(--mut);font-size:12px;margin-top:12px}
   footer{background:var(--navy);color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+  /* ---------- telemóvel ---------- */
+  @media (max-width:600px){
+    .wrap{padding:0 14px}
+    .top .wrap{gap:10px;padding-top:10px;padding-bottom:12px}
+    .now{gap:8px}
+    .clock{order:-1;display:flex;justify-content:space-between;align-items:baseline;font-size:10px}
+    .clock b{display:inline;font-size:16px}
+    .next{padding:8px 10px}
+    .cd{margin-top:6px;padding-top:6px}
+    .cd span b{font-size:18px}
+    .hero{padding:16px 0 76px}
+    main{margin-top:-60px}
+    .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
+    .chips::-webkit-scrollbar{display:none}
+    .chips + .chips{margin-top:8px!important}
+    .chip{flex:none;padding:8px 14px;font-size:11px;letter-spacing:.12em}
+    .glass{border-radius:16px}
+    .ghead{padding:16px 16px 0}
+    .tabs{padding:10px}
+    .tab{padding:8px 14px}
+    .sec{padding:16px 14px 6px}
+    .sec-h h2,.sec-h h3{font-size:19px}
+    .row{position:relative;gap:10px;padding:12px 14px;align-items:flex-start}
+    .medal{min-width:34px;height:34px;font-size:13px}
+    .row .av{display:none}
+    .who .n,.who .c,.who .meta{padding-right:84px}
+    .who .c{white-space:normal;font-size:12px}
+    .who .meta{font-size:10px;letter-spacing:.12em}
+    .big{position:absolute;top:12px;right:14px}
+    .big b{font-size:24px!important}
+    .big small{font-size:9px}
+    .note{padding:0 14px 14px}
+    .teams{grid-template-columns:1fr 1fr;gap:8px}
+    .tcard{padding:12px}
+    .tcard b{font-size:26px}
+    .club{grid-template-columns:28px 70px 1fr 56px;gap:6px;font-size:12px}
+    .clubs{padding:0 14px 14px}
+    .crow{padding:12px 14px;flex-wrap:wrap}
+    .spons{padding:14px}
+    .pcard{gap:10px;padding:12px}
+    .who .n{font-size:16px}
+    .cal .ev{grid-template-columns:66px 1fr;gap:8px}
+    .cal .ev .dt small{font-size:9px;letter-spacing:.04em}
+    .tcard small{font-size:10px;letter-spacing:.08em}
+    .tcard span{font-size:11px}
+    .cal .tg{grid-column:2;justify-content:flex-start}
+    dialog{padding:16px}
+  }
   footer .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
 
   /* diálogos */

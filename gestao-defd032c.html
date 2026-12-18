@@ -159,7 +159,7 @@
   /* patrocínios */
   .spons{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px;margin-bottom:22px;overflow:hidden}
   .spons .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:14px}
-  .spons .main{display:flex;justify-content:center;align-items:center;gap:18px 24px;flex-wrap:wrap;margin-bottom:14px}
+  .spons .main{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);margin-bottom:14px}
   .spons .lane{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
   .spons .track{display:flex;align-items:center;justify-content:center;gap:34px;flex-wrap:wrap}
   .spons .track.roll{flex-wrap:nowrap;justify-content:flex-start;width:max-content;animation:roll var(--dur,40s) linear infinite}
@@ -168,7 +168,7 @@
   .sp{display:flex;align-items:center;justify-content:center;height:54px;flex:none}
   .sp img{max-height:54px;max-width:150px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .25s,opacity .25s}
   .sp:hover img{filter:none;opacity:1}
-  .main .sp{height:78px}.main .sp img{max-height:78px;max-width:190px;filter:none;opacity:1}
+  .main .sp{height:auto;flex:0 1 auto;min-width:0}.main .sp img{max-height:clamp(22px,calc((100vw - 84px)/9.4),78px);max-width:min(190px,100%);filter:none;opacity:1}
   .sp.ph{width:130px;border:2px dashed #d5dbe1;border-radius:12px;color:var(--mut);font-size:12px}
   .spons .hint{text-align:center;color:var(--mut);font-size:12px;margin-top:12px}
   footer{background:var(--navy);color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
@@ -216,7 +216,7 @@
     .club{grid-template-columns:28px 70px 1fr 56px;gap:6px;font-size:12px}
     .clubs{padding:0 14px 14px}
     .crow{padding:12px 14px;flex-wrap:wrap}
-    .spons{padding:14px}
+    .spons{padding:14px 10px}
     .pcard{gap:10px;padding:12px}
     .who .n{font-size:16px}
     .cal .ev{grid-template-columns:66px 1fr;gap:8px}

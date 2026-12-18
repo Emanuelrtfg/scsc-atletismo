@@ -27,9 +27,10 @@
   .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
   .btn.danger{background:#fff;color:#c0392b;border:1px solid var(--line)}
   .btn:disabled{opacity:.5;cursor:default}
-  .now{flex:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-width:0}
+  .now{flex:1;display:flex;align-items:center;gap:16px;flex-wrap:nowrap;min-width:0}
+  .clock .ds{display:none}
   .now .next{flex:0 1 auto;min-width:0}
-  .now .clock{margin-left:auto}
+  .now .clock{margin-left:auto;flex:none}
   .clock{text-align:right;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;line-height:1.35;white-space:nowrap}
   .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1;font-variant-numeric:tabular-nums}
   .next{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 14px 7px 10px;color:#fff;cursor:pointer;text-align:left;max-width:none}
@@ -43,7 +44,7 @@
   .next .d{flex:none;width:42px;text-align:center;border-radius:9px;background:var(--acc);padding:3px 0;line-height:1.05}
   .next .d small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
   .next .d b{font-size:18px}
-  .next .t{min-width:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+  .next .t{flex:1 1 auto;min-width:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .next .t b{display:block;font-size:14px;letter-spacing:.02em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cal{max-height:65vh;overflow:auto;margin:0 -6px}
   .cal .ev{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
@@ -201,15 +202,16 @@
   @media (max-width:600px){
     .wrap{padding:0 14px}
     .top .wrap{gap:10px;padding-top:10px;padding-bottom:12px}
+    /* próxima prova, contagem e hora sempre na mesma linha, em tamanho compacto */
     .now{gap:8px}
-    .now{flex-direction:column;align-items:stretch}
-    .now .clock{order:-1;margin-left:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10px;text-align:left}
-    .now .next{flex:1 1 auto;flex-wrap:wrap}
-    .next .t{flex:1 1 0;min-width:0}
-    .clock b{display:inline;font-size:16px}
-    .next{padding:8px 10px}
-    .cd{flex-basis:100%;justify-content:space-between;margin:8px 0 0;padding:8px 6px 0;border-left:0;border-top:1px solid rgba(255,255,255,.18)}
-    .cd span b{font-size:18px}
+    .next{padding:6px 8px;gap:7px;border-radius:12px}
+    .next .d{width:32px;border-radius:7px}.next .d small{font-size:7.5px}.next .d b{font-size:14px}
+    .next .t{font-size:8.5px;letter-spacing:.07em}.next .t b{font-size:12px}
+    .cd{gap:1px;margin-left:4px;padding-left:6px}
+    .cd span{min-width:clamp(18px,6vw,24px);font-size:6.5px;letter-spacing:.04em}
+    .cd span b{font-size:clamp(12px,3.8vw,15px)}
+    .clock{font-size:8px;letter-spacing:.08em}.clock b{font-size:clamp(12px,3.8vw,15px)}
+    .clock .dl{display:none}.clock .ds{display:inline}
     .hero{padding:0 0 70px}
     main.wrap{margin-top:-58px}
     .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
@@ -641,7 +643,9 @@ const dDate = s=>new Date(s+"T12:00");
 function tick(){
   const d = new Date();
   const dia = d.toLocaleDateString("pt-PT",{weekday:"long"});
-  $("clock").innerHTML = `${esc(dia)} · ${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</b>`;
+  const mes = d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","");
+  const diaC = d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","");
+  $("clock").innerHTML = `<span class="dl">${esc(dia)} · </span><span class="ds">${esc(diaC)} · </span>${d.getDate()} ${mes}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</b>`;
   if($("next").dataset.dia !== hojeISO()) renderNext(); else countdown();
 }
 function renderNext(){

@@ -723,10 +723,9 @@ function renderDash(){
   const colPod = escF ? null : db.comps.flatMap(c=>gs.map(g=>c.coletiva?.[g]?.pos)).filter(p=>p && p<=3).length;
   const dist = Array.from({length:10}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
   const cores = ["var(--gold)","var(--silver)","var(--bronze)"];
-  const filtro = [gen?GEN[gen].toLowerCase():"", escF?escNome(escF):""].filter(Boolean).join(" · ");
   const kpi = (t,v,sub)=>`<div class="kpi"><small>${t}</small><b>${v}</b>${sub}</div>`;
   return `<div class="ghead"><div class="k">Balanço da época</div><h2>Pódios e posições</h2>
-      <p>Resultados dos atletas SCSC em todas as provas até agora${filtro?` · <b>${esc(filtro)}</b>`:""} · lugares por escalão</p></div>
+      <p>Resultados dos atletas SCSC em todas as provas até agora · ${escF?`<b>${esc(escNome(escF))}</b>`:"todos os escalões"}, ${gen?esc(GEN[gen].toLowerCase()):"femininos e masculinos"}</p></div>
     <div class="kpis" style="--n:${colPod===null?3:4}">
       ${kpi("Pódios", nPod, `<div class="pods">${pod.map((n,i)=>`<i style="--c:${cores[i]}" title="${i+1}.º lugar">${n}</i>`).join("")}</div>`)}
       ${kpi("Vitórias", pod[0], `<span>1.º lugar no escalão</span>`)}

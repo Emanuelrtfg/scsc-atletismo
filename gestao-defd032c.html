@@ -32,7 +32,7 @@
   .btn:disabled{opacity:.5;cursor:default}
   .now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
   .clock{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;line-height:1.35;white-space:nowrap}
-  .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1}
+  .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1;font-variant-numeric:tabular-nums}
   .next{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 14px 7px 10px;color:#fff;cursor:pointer;text-align:left;max-width:340px}
   .next:hover{background:rgba(255,255,255,.12)}
   .next .d{flex:none;width:42px;text-align:center;border-radius:9px;background:var(--acc);padding:3px 0;line-height:1.05}
@@ -545,7 +545,7 @@ const dDate = s=>new Date(s+"T12:00");
 function tick(){
   const d = new Date();
   const dia = d.toLocaleDateString("pt-PT",{weekday:"long"});
-  $("clock").innerHTML = `${esc(dia)} · ${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})}</b>`;
+  $("clock").innerHTML = `${esc(dia)} · ${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit",second:"2-digit"})}</b>`;
   if($("next").dataset.dia !== hojeISO()) renderNext();
 }
 function renderNext(){

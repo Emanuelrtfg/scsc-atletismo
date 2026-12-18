@@ -714,8 +714,36 @@ function athRow(r, pos, g){
     <div class="big"><b style="font-size:28px">${fmtP(r.pts)}</b><small>${r.n} prova${r.n!==1?"s":""}</small></div></div>`;
 }
 
+// nome curto de uma prova para as etiquetas (ex.: "GP Natal", "São Martinho")
+const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s? /i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
+// Escalões jovens: não entram na geral do circuito; mostra os lugares dos SCSC em cada prova de jovens
+function renderJovens(){
+  const nomeEsc = escNome(escF);
+  let html = `<div class="ghead"><div class="k">Escalões jovens</div><h2>Resultados ${esc(nomeEsc)}</h2>
+    <p>Os escalões jovens não entram na classificação geral do Madeira a Correr. Aqui ficam os lugares dos atletas SCSC em cada prova de jovens.</p></div><div style="height:12px"></div>`;
+  const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
+  for(const g of gens()){
+    const by = new Map();
+    for(const c of jov) for(const a of c.atletas.filter(x=>x.gen===g && filt(x))){
+      const k = a.nome; if(!by.has(k)) by.set(k, {nome:a.nome, res:[]});
+      by.get(k).res.push({prova:nomeCurto(c.nome), pos:a.posEsc, tot:a.totalEsc});
+    }
+    const list = [...by.values()].map(x=>({...x, best:Math.min(...x.res.map(r=>r.pos))}))
+      .sort((a,b)=>a.best-b.best || b.res.length-a.res.length);
+    html += `<div class="sec"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${list.length} atleta${list.length!==1?"s":""} SCSC</span></div></div>`;
+    html += list.length ? `<div class="rows">${list.map(x=>`<div class="row me">${posBox([[x.best,"melhor"]],g)}
+      <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(x.nome)}</div>
+        <div class="races">${x.res.map(r=>`<span class="${r.pos===x.best?"best":""}">${esc(r.prova)} <b>${ord(r.pos,g)}</b> / ${r.tot||"?"}</span>`).join("")}</div></div>
+      <div class="big"><b style="font-size:28px">${x.res.length}</b><small>prova${x.res.length!==1?"s":""}</small></div></div>`).join("")}</div>`
+      : `<div class="empty">Sem atletas SCSC neste escalão</div>`;
+  }
+  return html + `<div style="height:14px"></div>`;
+}
 function renderCirc(){
   const C = db.circuito;
+  // escalão jovem escolhido (não existe na geral do circuito): mostra o resumo dos jovens
+  if(escF && C && !["F","M"].some(g=>C[g]?.esc?.porEsc?.[escF] || C[g]?.ind?.rows?.some(r=>r.esc===escF))
+     && db.comps.some(c=>c.tipo==="jovem" && c.atletas.some(a=>a.esc===escF))) return renderJovens();
   if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
   let html = `<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
     <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver as regras</a></p></div>
@@ -761,6 +789,8 @@ function renderCirc(){
 
 function renderProvas(comps){
   if(!comps.length) return `<div class="ghead"><div class="k">Resultados por prova</div><h2>Provas</h2><p>Ainda sem provas importadas.</p></div><div style="height:22px"></div>`;
+  // com filtros, só aparecem as provas com atletas SCSC que os cumprem
+  if(gen || escF){ const v = comps.filter(c=>c.atletas.some(filt)); if(v.length) comps = v; }
   if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
   const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
   const arr = c.atletas.filter(filt).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);

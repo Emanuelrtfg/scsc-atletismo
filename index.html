@@ -57,7 +57,7 @@
   .cal h4{margin:16px 6px 6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
 
   /* ---------- herói ---------- */
-  .hero{background:linear-gradient(180deg,#000 0%,#000 35%,#2b2b2b 52%,#8a8a8a 72%,#d9d9d9 88%,var(--page) 100%);color:#fff;padding:18px 0 76px}
+  .hero{background:linear-gradient(180deg,#000 0%,#000 35%,#2b2b2b 52%,#8a8a8a 72%,#d9d9d9 88%,var(--page) 100%);color:#fff;padding:0 0 104px}
   .eyebrow{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--eyebrow)}
   .eyebrow a{color:#fff;border-bottom:1px solid rgba(255,255,255,.6);cursor:pointer;text-decoration:none}
   .title{display:flex;align-items:center;gap:18px;margin:18px 0 24px}
@@ -67,12 +67,16 @@
   .chip{display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;letter-spacing:.16em;text-transform:uppercase;font-size:12px;cursor:pointer}
   .chip i{width:9px;height:9px;border-radius:50%}
   .chip.on{background:#fff;color:var(--ink);border-color:#fff}
+  .chips.ein{padding:14px 22px 2px}
+  .ein .chip{background:#fff;border-color:var(--line);color:var(--ink);padding:7px 14px;font-size:11px}
+  .ein .chip:hover{border-color:#b9c3cc}
+  .ein .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
   .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
   .stats div{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
   .stats b{display:block;font-size:28px;font-weight:500;letter-spacing:0;opacity:1}
 
   /* ---------- painéis ---------- */
-  main{margin-top:-90px;padding-bottom:40px}
+  main.wrap{margin-top:-86px;padding-bottom:40px}
   .glass{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.92));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 20px 50px rgba(13,27,42,.18);overflow:hidden;margin-bottom:22px}
   .ghead{padding:22px 22px 0}
   .ghead .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-d);font-weight:600}
@@ -203,12 +207,13 @@
     .next{padding:8px 10px}
     .cd{flex-basis:100%;justify-content:space-between;margin:8px 0 0;padding:8px 6px 0;border-left:0;border-top:1px solid rgba(255,255,255,.18)}
     .cd span b{font-size:18px}
-    .hero{padding:10px 0 54px}
-    main{margin-top:-60px}
+    .hero{padding:0 0 70px}
+    main.wrap{margin-top:-58px}
     .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px 2px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
     .chips + .chips{margin-top:8px!important}
     .chip{flex:none;padding:8px 14px;font-size:11px;letter-spacing:.12em}
+    .chips.ein{margin:0;padding:12px 16px 2px}
     .glass{border-radius:16px}
     .ghead{padding:16px 16px 0}
     .tabs{padding:10px}
@@ -273,13 +278,7 @@
   <button class="btn acc" id="btnAdmin" hidden>Importar PDF</button>
 </div></div>
 
-<section class="hero"><div class="wrap">
-  <div class="chips" id="genChips">
-    <button class="chip on" data-g="F" aria-pressed="true"><i style="background:var(--f)"></i>Femininos</button>
-    <button class="chip on" data-g="M" aria-pressed="true"><i style="background:var(--m)"></i>Masculinos</button>
-  </div>
-  <div class="chips" id="escChips" style="margin-top:10px"></div>
-</div></section>
+<section class="hero"></section>
 
 <main class="wrap">
   <!-- DESTAQUE: classificação geral do circuito -->
@@ -778,7 +777,7 @@ const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s
 function renderJovens(){
   const nomeEsc = escNome(escF);
   let html = `<div class="ghead"><div class="k">Escalões jovens</div><h2>Resultados ${esc(nomeEsc)}</h2>
-    <p>Os escalões jovens não entram na classificação geral do Madeira a Correr. Aqui ficam os lugares dos atletas SCSC em cada prova de jovens.</p></div><div style="height:12px"></div>`;
+    <p>Os escalões jovens não entram na classificação geral do Madeira a Correr. Aqui ficam os lugares dos atletas SCSC em cada prova de jovens.</p></div>${ctabsHtml()}<div style="height:12px"></div>`;
   const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
   for(const g of gens()){
     const by = new Map();
@@ -797,6 +796,13 @@ function renderJovens(){
   }
   return html + `<div style="height:14px"></div>`;
 }
+// separadores da classificação geral e, em Individual e Escalões, os botões dos escalões
+let escChipsHtml = "";
+function ctabsHtml(){
+  return `<div class="tabs" id="ctabs" style="margin-top:14px">
+      ${[["ind","Individual"],["esc","Escalões"],["col","Coletiva"]].map(([k,l])=>`<button class="tab ${ctab===k?"on":""}" data-c="${k}">${l}</button>`).join("")}
+    </div>${ctab!=="col" && escChipsHtml ? `<div class="chips ein" id="escChips">${escChipsHtml}</div>` : ""}`;
+}
 function renderCirc(){
   const C = db.circuito;
   // escalão jovem escolhido (não existe na geral do circuito): mostra o resumo dos jovens
@@ -805,9 +811,7 @@ function renderCirc(){
   if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
   let html = `<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
     <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver as regras</a></p></div>
-    <div class="tabs" id="ctabs" style="margin-top:14px">
-      ${[["ind","Individual"],["esc","Escalões"],["col","Coletiva"]].map(([k,l])=>`<button class="tab ${ctab===k?"on":""}" data-c="${k}">${l}</button>`).join("")}
-    </div>`;
+    ${ctabsHtml()}`;
   for(const g of gens()){
     const D = C[g]?.[ctab];
     const head = `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${
@@ -877,8 +881,8 @@ function render(){
   const escs = new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)));
   for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
   const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
-  $("escChips").innerHTML = escArr.length>1 ? escArr.map(e=>[e,escNome(e)]).map(([v,l])=>
-    `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
+  escChipsHtml = escArr.length>1 ? escArr.map(e=>[e,escNome(e)]).map(([v,l])=>
+    `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" aria-pressed="${v===escF}">${esc(l)}</button>`).join("") : "";
 
   $("circBox").innerHTML = renderCirc();
   $("dashBox").innerHTML = renderDash();
@@ -890,19 +894,11 @@ function render(){
 
 /* ===================== INTERAÇÃO ===================== */
 document.addEventListener("click", e=>{
-  const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; render(); return; }
+  const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; if(ctab==="col") escF = ""; render(); return; }
   const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
 });
-// Femininos e Masculinos são interruptores: ambos ligados = os dois; nunca os dois desligados
-$("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return;
-  const g = b.dataset.g, outro = g==="F" ? "M" : "F";
-  if(gen==="") gen = outro;            // os dois ligados → desliga este
-  else if(gen===g) return;             // é o único ligado: não deixa ficar vazio
-  else gen = "";                       // estava desligado → volta a ligar
-  [...$("genChips").children].forEach(x=>{ const on = !gen || x.dataset.g===gen; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); });
-  render(); };
-// escalões: clicar filtra; clicar de novo no mesmo volta a mostrar todos
-$("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF = escF===b.dataset.e ? "" : b.dataset.e; render(); } };
+// escalões (dentro da classificação geral): clicar filtra; clicar de novo no mesmo volta a mostrar todos
+document.addEventListener("click", e=>{ const b = e.target.closest("#escChips .chip"); if(b){ escF = escF===b.dataset.e ? "" : b.dataset.e; render(); } });
 document.addEventListener("click", e=>{ if(e.target.closest("#btnRules")) $("rules").showModal(); });
 $("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };
 

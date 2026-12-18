@@ -819,7 +819,7 @@ function render(){
   const escs = new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)));
   for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
   const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
-  $("escChips").innerHTML = escArr.length>1 ? [["","Todos os escalões"],...escArr.map(e=>[e,escNome(e)])].map(([v,l])=>
+  $("escChips").innerHTML = escArr.length>1 ? escArr.map(e=>[e,escNome(e)]).map(([v,l])=>
     `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
 
   $("circBox").innerHTML = renderCirc();
@@ -842,7 +842,8 @@ $("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return;
   else gen = "";                       // estava desligado → volta a ligar
   [...$("genChips").children].forEach(x=>{ const on = !gen || x.dataset.g===gen; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); });
   render(); };
-$("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF=b.dataset.e; render(); } };
+// escalões: clicar filtra; clicar de novo no mesmo volta a mostrar todos
+$("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF = escF===b.dataset.e ? "" : b.dataset.e; render(); } };
 document.addEventListener("click", e=>{ if(e.target.closest("#btnRules")) $("rules").showModal(); });
 $("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };
 

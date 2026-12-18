@@ -172,11 +172,11 @@
   .kpi .pods i:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
   .dist{padding:20px 22px 22px}
   .dist h3{margin:0 0 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
-  .dist .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;align-items:end;height:130px}
+  .dist .bars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;height:130px}
   .dist .bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-  .dist .bar b{font-size:12px;font-weight:600;margin-bottom:4px}
-  .dist .bar i{width:100%;max-width:40px;border-radius:6px 6px 2px 2px;background:#d3dae1;min-height:3px}
-  .dist .bar small{font-size:11px;color:var(--mut);margin-top:6px}
+  .dist .bar b{font-size:15px;font-weight:600;margin-bottom:4px}
+  .dist .bar i{width:100%;max-width:120px;border-radius:6px 6px 2px 2px;background:#d3dae1;min-height:3px}
+  .dist .bar small{font-size:12px;color:var(--mut);margin-top:6px}
   .spons{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px;margin-bottom:22px;overflow:hidden}
   .spons .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:14px}
   .spons .main{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);margin-bottom:14px}
@@ -240,7 +240,7 @@
     .crow{padding:12px 14px;flex-wrap:wrap}
     .spons{padding:14px 10px}
     .kpis{grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}.kpi{padding:12px}.kpi b{font-size:28px}.kpi .pods{gap:8px}
-    .dist{padding:16px}.dist .bars{gap:4px;height:100px}
+    .dist{padding:16px}.dist .bars{gap:14px;height:100px}
     .pcard{gap:10px;padding:12px}
     .who .n{font-size:16px}
     .cal .ev{grid-template-columns:66px 1fr;gap:8px}
@@ -721,7 +721,7 @@ function renderDash(){
   const pod = [1,2,3].map(p=>parts.filter(a=>a.posEsc===p).length), nPod = pod[0]+pod[1]+pod[2];
   const gs = gen ? [gen] : ["F","M"];
   const colPod = escF ? null : db.comps.flatMap(c=>gs.map(g=>c.coletiva?.[g]?.pos)).filter(p=>p && p<=3).length;
-  const dist = Array.from({length:10}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
+  const dist = Array.from({length:3}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
   const cores = ["var(--gold)","var(--silver)","var(--bronze)"];
   const kpi = (t,v,sub)=>`<div class="kpi"><small>${t}</small><b>${v}</b>${sub}</div>`;
   return `<div class="ghead"><div class="k">Balanço da época</div><h2>Pódios e posições</h2>
@@ -732,7 +732,7 @@ function renderDash(){
       ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
       ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` (${nCorr} corridas)`:""}</span>`)}
     </div>
-    <div class="dist"><h3>Lugares no escalão</h3>
+    <div class="dist"><h3>Pódios no escalão</h3>
       <div class="bars">${dist.map((n,i)=>`<div class="bar"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%;${i<3&&n?`background:${cores[i]}`:""}"></i><small>${i+1}.º</small></div>`).join("")}</div>
     </div>`;
 }

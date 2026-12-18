@@ -82,7 +82,8 @@
   .ghead .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-d);font-weight:600}
   .ghead h2{margin:6px 0 0;font-size:clamp(22px,3.4vw,30px);font-weight:500;text-transform:uppercase}
   .ghead p{margin:6px 0 0;color:var(--mut);font-size:13px}
-  .ghead .rl{color:var(--acc-d);border-bottom:1px solid currentColor;cursor:pointer}
+  .ghead .rl,#rules .rl{color:var(--acc-d);border-bottom:1px solid currentColor;cursor:pointer;text-decoration:none}
+  #rules .rl{font-weight:600}
   .tabs{display:flex;gap:6px;padding:12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
   .tab{flex:none;border:0;background:none;padding:10px 18px;border-radius:999px;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:500}
   .tab.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(47,179,109,.35)}
@@ -333,8 +334,9 @@
     <p><b>Por escalões</b> — a mesma pontuação, ordenada dentro de cada escalão.</p>
     <p><b>Coletiva</b> — em cada prova soma-se a pontuação dos 3 melhores atletas do clube; contam as 12 melhores provas do clube.</p>
     <p>Este site só mostra o que vem nos PDFs oficiais e destaca os atletas do Santacruzense (SCSC).</p>
+    <p style="margin-bottom:0"><a class="rl" href="https://atletismodamadeira.pt/wp-content/uploads/2026/10/Reg_Madeira_a_Correr_2027.pdf" target="_blank" rel="noopener">Consultar regulamento MC 26/27 ↗</a></p>
   </div>
-  <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
+  <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc" autofocus>Fechar</button></form>
 </dialog>
 
 <script type="module">
@@ -804,7 +806,7 @@ function renderCirc(){
      && db.comps.some(c=>c.tipo==="jovem" && c.atletas.some(a=>a.esc===escF))) return renderJovens();
   if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
   let html = `<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
-    <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver as regras</a></p></div>
+    <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver Regulamento 2026/2027</a></p></div>
     ${ctabsHtml()}`;
   for(const g of gens()){
     const D = C[g]?.[ctab];

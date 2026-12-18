@@ -162,7 +162,7 @@
 
   /* patrocínios */
   /* painel: pódios e posições da época */
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 22px 0}
+  .kpis{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:12px;padding:16px 22px 0}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .kpi small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
   .kpi b{display:block;font-size:34px;font-weight:600;line-height:1.1;margin-top:6px}
@@ -719,23 +719,19 @@ function renderDash(){
   // a corrida dos jovens e a principal no mesmo dia contam como uma só prova
   const nProv = new Set(parts.map(a=>a.c.data+"|"+nomeCurto(a.c.nome))).size, nCorr = new Set(parts.map(a=>a.c.id)).size;
   const pod = [1,2,3].map(p=>parts.filter(a=>a.posEsc===p).length), nPod = pod[0]+pod[1]+pod[2];
-  const top10 = parts.filter(a=>a.posEsc && a.posEsc<=10).length;
   const gs = gen ? [gen] : ["F","M"];
   const colPod = escF ? null : db.comps.flatMap(c=>gs.map(g=>c.coletiva?.[g]?.pos)).filter(p=>p && p<=3).length;
-  const best = parts.filter(a=>a.c.tipo!=="jovem" && a.posGen).sort((a,b)=>a.posGen-b.posGen)[0];
   const dist = Array.from({length:10}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
   const cores = ["var(--gold)","var(--silver)","var(--bronze)"];
   const filtro = [gen?GEN[gen].toLowerCase():"", escF?escNome(escF):""].filter(Boolean).join(" · ");
   const kpi = (t,v,sub)=>`<div class="kpi"><small>${t}</small><b>${v}</b>${sub}</div>`;
   return `<div class="ghead"><div class="k">Balanço da época</div><h2>Pódios e posições</h2>
       <p>Resultados dos atletas SCSC em todas as provas até agora${filtro?` · <b>${esc(filtro)}</b>`:""} · lugares por escalão</p></div>
-    <div class="kpis">
+    <div class="kpis" style="--n:${colPod===null?3:4}">
       ${kpi("Pódios", nPod, `<div class="pods">${pod.map((n,i)=>`<i style="--c:${cores[i]}" title="${i+1}.º lugar">${n}</i>`).join("")}</div>`)}
       ${kpi("Vitórias", pod[0], `<span>1.º lugar no escalão</span>`)}
-      ${kpi("Top 10", top10, `<span>de ${parts.length} resultado${parts.length!==1?"s":""}</span>`)}
       ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
       ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` (${nCorr} corridas)`:""}</span>`)}
-      ${best ? kpi("Melhor na geral", ord(best.posGen,best.gen), `<span>${esc(best.nome)} · ${esc(nomeCurto(best.c.nome))}</span>`) : ""}
     </div>
     <div class="dist"><h3>Lugares no escalão</h3>
       <div class="bars">${dist.map((n,i)=>`<div class="bar"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%;${i<3&&n?`background:${cores[i]}`:""}"></i><small>${i+1}.º</small></div>`).join("")}</div>

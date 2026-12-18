@@ -170,7 +170,7 @@
     <div class="clock" id="clock"></div>
     <button class="next" id="next" title="Ver calendário de provas"></button>
   </div>
-  <button class="btn acc" id="btnAdmin">Importar PDF</button>
+  <button class="btn acc" id="btnAdmin" hidden>Importar PDF</button>
 </div></div>
 
 <section class="hero"><div class="wrap">
@@ -245,13 +245,16 @@
 /* ===================== CONFIGURAÇÃO ===================== */
 const CLUBES = ["SCSC"];            // código(s) do Santacruzense nos PDFs
 const KEY = "scsc-atletismo-v2";
+// Página de gestão: o mesmo ficheiro publicado com o nome gestao-*.html mostra a importação.
+// A página pública (index.html) só mostra o que está publicado em dados.json.
+const ADMIN = /\/gestao-[^/]*\.html$/.test(location.pathname) || location.protocol==="file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const DADOS_URL = "dados.json";
 const REFRESH_S = 60;
 const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
 
 /* ===================== ESTADO ===================== */
 const empty = ()=>({updated:0, comps:[], circuito:null});
-let db = loadLocal() || empty();
+let db = (ADMIN && loadLocal()) || empty();
 let ctab = "ind";        // separador do destaque: ind | esc | col
 let tab = null;          // id da prova aberta
 let gen = "", escF = "";
@@ -259,14 +262,16 @@ let pending = null;      // {circ, provas:[]}
 
 function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch{ return null; } }
 function save(){ db.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(db)); bc?.postMessage("upd"); render(); }
-const bc = "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
+const bc = ADMIN && "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
 bc && (bc.onmessage = ()=>{ db = loadLocal() || db; render(); });
 async function pullShared(){
   try{
     const r = await fetch(DADOS_URL+"?t="+Date.now(), {cache:"no-store"});
     if(!r.ok) return;
     const remote = await r.json();
-    if(remote?.comps && (remote.updated||0) > (db.updated||0)){ db = remote; localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+    // público: mostra sempre a versão publicada; gestão: só substitui se a publicada for mais recente que a local
+    if(remote?.comps && (ADMIN ? (remote.updated||0) > (db.updated||0) : (remote.updated||0) !== (db.updated||0))){
+      db = remote; if(ADMIN) localStorage.setItem(KEY, JSON.stringify(db)); render(); }
   }catch{}
 }
 
@@ -672,6 +677,8 @@ $("q").oninput = render;
 $("btnRules").onclick = ()=>$("rules").showModal();
 $("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };
 
+if(ADMIN){ $("btnAdmin").hidden = false; document.title = "Gestão · " + document.title;
+  const r = document.createElement("meta"); r.name="robots"; r.content="noindex,nofollow"; document.head.appendChild(r); }
 $("btnAdmin").onclick = ()=>{ pending=null; $("parseMsg").textContent=""; $("parseForm").hidden=true; $("btnSave").disabled=true; $("dlg").showModal(); };
 const drop = $("drop");
 drop.onclick = ()=>$("pdfIn").click();

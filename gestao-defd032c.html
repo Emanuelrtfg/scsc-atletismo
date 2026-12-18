@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santacruzense · Atletismo · Classificação</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root{
+    --navy:#0d1b2a; --navy2:#16324a; --acc:#2fb36d; --acc-d:#1f8a51; --eyebrow:#7fe0a8;
+    --ink:#0f1720; --mut:#5d6b7a; --line:rgba(15,23,32,.08); --page:#f6f8fa;
+    --gold:#d4a72c; --silver:#a9b2bd; --bronze:#b9733f; --f:#d9609b; --m:#3f7be0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--page)}
+  button,input,select{font:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- topo ---------- */
+  .top{background:var(--navy);color:#fff}
+  .top .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.04em}
+  .brand .mk{width:42px;height:42px;border-radius:50%;display:block}
+  .brand small{display:block;font-size:10px;font-weight:500;opacity:.7;letter-spacing:.18em}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:9px 16px}
+  .search input{flex:1;background:none;border:0;outline:0;color:#fff;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+  .search input::placeholder{color:rgba(255,255,255,.45)}
+  .btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
+  .btn.acc{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(47,179,109,.35)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.danger{background:#fff;color:#c0392b;border:1px solid var(--line)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .now{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .clock{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;line-height:1.35;white-space:nowrap}
+  .clock b{display:block;font-size:20px;letter-spacing:.04em;opacity:1}
+  .next{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:7px 14px 7px 10px;color:#fff;cursor:pointer;text-align:left;max-width:340px}
+  .next:hover{background:rgba(255,255,255,.12)}
+  .next .d{flex:none;width:42px;text-align:center;border-radius:9px;background:var(--acc);padding:3px 0;line-height:1.05}
+  .next .d small{display:block;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+  .next .d b{font-size:18px}
+  .next .t{min-width:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+  .next .t b{display:block;font-size:14px;letter-spacing:.02em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cal{max-height:65vh;overflow:auto;margin:0 -6px}
+  .cal .ev{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+  .cal .ev.past{opacity:.45}
+  .cal .ev.nx{background:rgba(47,179,109,.1);border-radius:10px}
+  .cal .ev .dt{font-weight:600;font-size:14px}.cal .ev .dt small{display:block;font-weight:400;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+  .cal .ev .nm{font-size:14px}.cal .ev .nm small{display:block;color:var(--mut);font-size:12px}
+  .cal .tg{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .cal .tg span{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 7px;border-radius:6px;background:#eef1f4;color:#3b444d}
+  .cal .tg .mc{background:rgba(47,179,109,.15);color:var(--acc-d)}
+  .cal h4{margin:16px 6px 6px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+
+  /* ---------- herói ---------- */
+  .hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 45%,#9fb0c0 80%,var(--page) 100%);color:#fff;padding:36px 0 120px}
+  .eyebrow{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--eyebrow)}
+  .eyebrow a{color:#fff;border-bottom:1px solid rgba(255,255,255,.6);cursor:pointer;text-decoration:none}
+  .title{display:flex;align-items:center;gap:18px;margin:18px 0 24px}
+  .title .ic{flex:none;width:84px;height:84px;border-radius:50%;display:block;box-shadow:0 0 0 6px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35)}
+  .title h1{margin:0;font-size:clamp(26px,4.6vw,44px);font-weight:500;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;letter-spacing:.16em;text-transform:uppercase;font-size:12px;cursor:pointer}
+  .chip i{width:9px;height:9px;border-radius:50%}
+  .chip.on{background:#fff;color:var(--ink);border-color:#fff}
+  .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
+  .stats div{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+  .stats b{display:block;font-size:28px;font-weight:500;letter-spacing:0;opacity:1}
+
+  /* ---------- painéis ---------- */
+  main{margin-top:-90px;padding-bottom:40px}
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.92));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 20px 50px rgba(13,27,42,.18);overflow:hidden;margin-bottom:22px}
+  .ghead{padding:22px 22px 0}
+  .ghead .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc-d);font-weight:600}
+  .ghead h2{margin:6px 0 0;font-size:clamp(22px,3.4vw,30px);font-weight:500;text-transform:uppercase}
+  .ghead p{margin:6px 0 0;color:var(--mut);font-size:13px}
+  .tabs{display:flex;gap:6px;padding:12px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+  .tab{flex:none;border:0;background:none;padding:10px 18px;border-radius:999px;color:var(--mut);cursor:pointer;white-space:nowrap;font-weight:500}
+  .tab.on{background:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(47,179,109,.35)}
+  .sec{padding:22px 22px 8px}
+  .sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .sec-h h2,.sec-h h3{margin:0;font-size:24px;font-weight:500;text-transform:uppercase}
+  .sec-h h3{font-size:20px}
+  .sec-h span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+  .gbar{display:inline-block;width:6px;height:20px;border-radius:3px;vertical-align:-3px;margin-right:10px}
+
+  /* pódio */
+  .podium{display:flex;flex-direction:column;gap:12px;padding-bottom:16px}
+  .pcard{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(13,27,42,.06)}
+  .pcard.g1{background:linear-gradient(90deg,#fbf3d6,#fffaf0);border-color:#ecd78d}
+  .pcard.g2{background:linear-gradient(90deg,#eef1f4,#fafbfc);border-color:#d5dbe1}
+  .pcard.g3{background:linear-gradient(90deg,#f6e6da,#fdf8f4);border-color:#e3c2a6}
+  .av{position:relative;flex:none;width:54px;height:54px;border-radius:50%;background:#e4e8ed;display:grid;place-items:center;font-weight:600;color:#334}
+  .av .md{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);min-width:22px;height:22px;padding:0 4px;border-radius:11px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;border:2px solid #fff;background:#8a96a3}
+  .md.m1{background:var(--gold)}.md.m2{background:var(--silver)}.md.m3{background:var(--bronze)}
+  .who{flex:1;min-width:0}
+  .who .n{font-size:19px;text-transform:uppercase;font-weight:500}
+  .who .c{color:var(--mut);text-transform:uppercase;font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who .meta{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .big{text-align:right;flex:none}
+  .big b{display:block;font-size:34px;font-weight:500;font-variant-numeric:tabular-nums;line-height:1}
+  .big small{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+
+  /* lista */
+  .rows{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.55)}
+  .row:nth-child(even){background:rgba(240,243,246,.6)}
+  .row.me{background:linear-gradient(90deg,rgba(47,179,109,.14),rgba(47,179,109,.04))!important}
+  .medal{flex:none;min-width:44px;height:44px;padding:0 6px;border-radius:22px;display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--mut);background:#eef1f4}
+  .medal.m1{background:radial-gradient(circle at 35% 30%,#f7e08a,var(--gold));color:#5a4300;box-shadow:0 3px 10px rgba(212,167,44,.45)}
+  .medal.m2{background:radial-gradient(circle at 35% 30%,#eef1f4,var(--silver));color:#3b444d}
+  .medal.m3{background:radial-gradient(circle at 35% 30%,#e9b48a,var(--bronze));color:#4a2608}
+  .row .av{width:44px;height:44px;font-size:14px}
+  .tag{display:inline-block;width:20px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+  .tag.F{background:var(--f)}.tag.M{background:var(--m)}
+  .races{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .races span{font-size:11px;background:#eef1f4;border-radius:6px;padding:3px 7px;color:#3b444d;white-space:nowrap}
+  .races span b{font-weight:600}
+  .races span.best{background:rgba(47,179,109,.15);color:var(--acc-d)}
+  .empty{padding:30px;text-align:center;color:var(--mut)}
+  .note{padding:0 22px 18px;color:var(--mut);font-size:12px}
+
+  /* coletiva */
+  .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding-bottom:18px}
+  .tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .tcard small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .tcard b{display:block;font-size:32px;font-weight:500;margin-top:4px}
+  .tcard span{font-size:12px;color:var(--mut)}
+  .tcard .races span{font-size:11px;color:#3b444d}
+  .tcard .races b{display:inline;font-size:inherit;margin:0;font-weight:600}
+  .tcard .races span.best{color:var(--acc-d)}
+  .clubs{padding:0 22px 18px;display:flex;flex-direction:column;gap:5px}
+  .club{display:grid;grid-template-columns:36px 90px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+  .club .bar{height:14px;border-radius:5px;background:#dfe4ea;overflow:hidden}
+  .club .bar i{display:block;height:100%;border-radius:5px;background:#9fb0c0}
+  .club.me{font-weight:700}
+  .club.me .bar i{background:var(--acc)}
+  .club .pp{text-align:right;font-variant-numeric:tabular-nums}
+  .crow{display:flex;align-items:center;gap:12px;padding:12px 22px;border-bottom:1px solid var(--line)}
+  .crow .nm{flex:1;min-width:0}
+  .crow .nm b{display:block;font-weight:500;text-transform:uppercase;font-size:14px}
+  .crow .nm small{color:var(--mut);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  .pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+  .pill.F{background:var(--f)}.pill.M{background:var(--m)}.pill.no{background:#e4e8ed;color:var(--mut)}
+
+  footer{background:var(--navy);color:rgba(255,255,255,.75);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  footer .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
+
+  /* diálogos */
+  dialog{border:0;border-radius:18px;padding:22px;width:min(660px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(13,27,42,.6)}
+  dialog h3{margin:0 0 12px;text-transform:uppercase;font-weight:500;font-size:22px}
+  .drop{border:2px dashed #cfd6dd;border-radius:14px;padding:26px;text-align:center;color:var(--mut);cursor:pointer}
+  .drop.over{border-color:var(--acc);color:var(--ink)}
+  .fld{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}
+  .fld input{border:1px solid #d5dbe1;border-radius:10px;padding:9px 12px}
+  .frow{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:12px 0}
+  .msg{font-size:13px;color:var(--acc-d);margin-top:10px;line-height:1.6}
+  .msg .err{color:#c0392b}
+  .acts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .acts div{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:640px){.who .n{font-size:16px}.big b{font-size:26px}.row{padding:12px 14px}.sec{padding:18px 14px 6px}.row .av{display:none}.club{grid-template-columns:30px 70px 1fr 56px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap">
+  <div class="brand"><img class="mk" src="logo.png" alt="Emblema do Sporting Club Santacruzense"><div>SANTACRUZENSE<small>ATLETISMO</small></div></div>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Atletas, provas"></label>
+  <div class="now">
+    <div class="clock" id="clock"></div>
+    <button class="next" id="next" title="Ver calendário de provas"></button>
+  </div>
+  <button class="btn acc" id="btnAdmin" hidden>Importar PDF</button>
+</div></div>
+
+<section class="hero"><div class="wrap">
+  <div class="eyebrow">Classificação geral · <span id="epoca"></span> · <a id="btnRules">Ver as regras</a></div>
+  <div class="title">
+    <img class="ic" src="logo.png" alt="">
+    <h1 id="title">Santacruzense — Atletismo</h1>
+  </div>
+  <div class="chips" id="genChips">
+    <button class="chip on" data-g=""><i style="background:var(--acc)"></i>Todos</button>
+    <button class="chip" data-g="F"><i style="background:var(--f)"></i>Femininos</button>
+    <button class="chip" data-g="M"><i style="background:var(--m)"></i>Masculinos</button>
+  </div>
+  <div class="chips" id="escChips" style="margin-top:10px"></div>
+</div></section>
+
+<main class="wrap">
+  <!-- DESTAQUE: classificação geral do circuito -->
+  <div class="glass" id="circBox"></div>
+  <!-- resultados de cada prova -->
+  <div class="glass" id="provasBox"></div>
+  <div class="glass" id="teamBox"></div>
+</main>
+
+<footer><div class="wrap"><span>SCSC · Sporting Club Santacruzense</span><span>Resultados oficiais: Associação de Atletismo da Madeira</span></div></footer>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h3>Importar PDFs</h3>
+    <div class="drop" id="drop">Arrasta para aqui os PDFs (podes largar vários de uma vez)<br><small>Classificações gerais (individual, escalões, coletiva), resultados de uma prova ou o quadro de provas</small></div>
+    <input type="file" id="pdfIn" accept="application/pdf" multiple hidden>
+    <div id="parseMsg" class="msg"></div>
+    <div id="parseForm" hidden>
+      <div class="frow">
+        <label class="fld">Nome da prova <input id="cNome"></label>
+        <label class="fld">Data <input id="cData" type="date"></label>
+      </div>
+    </div>
+    <div class="acts">
+      <div>
+        <button type="button" class="btn ghost" id="btnExport">Exportar dados.json</button>
+        <button type="button" class="btn ghost" id="btnImport">Importar JSON</button>
+        <button type="button" class="btn danger" id="btnDelete">Apagar prova aberta</button>
+      </div>
+      <div>
+        <button class="btn ghost" value="cancel" formnovalidate>Fechar</button>
+        <button class="btn acc" id="btnSave" value="ok" disabled>Guardar</button>
+      </div>
+    </div>
+    <input type="file" id="jsonIn" accept="application/json" hidden>
+  </form>
+</dialog>
+
+<dialog id="calDlg">
+  <h3>Calendário de provas</h3>
+  <div class="cal" id="cal"></div>
+  <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
+</dialog>
+
+<dialog id="rules">
+  <h3>Regras</h3>
+  <div style="color:var(--mut);font-size:14px;line-height:1.6">
+    <p><b>Classificação geral individual</b> — segundo os PDFs da Associação, contam as 12 melhores pontuações de cada atleta filiado. Cada prova dá uma pontuação ao atleta; o total é a soma das melhores.</p>
+    <p><b>Por escalões</b> — a mesma pontuação, ordenada dentro de cada escalão.</p>
+    <p><b>Coletiva</b> — em cada prova soma-se a pontuação dos 3 melhores atletas do clube; contam as 12 melhores provas do clube.</p>
+    <p>Este site só mostra o que vem nos PDFs oficiais e destaca os atletas do Santacruzense (SCSC).</p>
+  </div>
+  <form method="dialog" style="text-align:right;margin-top:14px"><button class="btn acc">Fechar</button></form>
+</dialog>
+
+<script type="module">
+/* ===================== CONFIGURAÇÃO ===================== */
+const CLUBES = ["SCSC"];            // código(s) do Santacruzense nos PDFs
+const KEY = "scsc-atletismo-v2";
+// Página de gestão: o mesmo ficheiro publicado com o nome gestao-*.html mostra a importação.
+// A página pública (index.html) só mostra o que está publicado em dados.json.
+const ADMIN = /\/gestao-[^/]*\.html$/.test(location.pathname) || location.protocol==="file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const DADOS_URL = "dados.json";
+const REFRESH_S = 60;
+const PDFJS = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/";
+
+/* ===================== ESTADO ===================== */
+const empty = ()=>({updated:0, comps:[], circuito:null});
+let db = (ADMIN && loadLocal()) || empty();
+let ctab = "ind";        // separador do destaque: ind | esc | col
+let tab = null;          // id da prova aberta
+let gen = "", escF = "";
+let pending = null;      // {circ, provas:[]}
+
+function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch{ return null; } }
+function save(){ db.updated = Date.now(); localStorage.setItem(KEY, JSON.stringify(db)); bc?.postMessage("upd"); render(); }
+const bc = ADMIN && "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
+bc && (bc.onmessage = ()=>{ db = loadLocal() || db; render(); });
+async function pullShared(){
+  try{
+    const r = await fetch(DADOS_URL+"?t="+Date.now(), {cache:"no-store"});
+    if(!r.ok) return;
+    const remote = await r.json();
+    // público: mostra sempre a versão publicada; gestão: só substitui se a publicada for mais recente que a local
+    if(remote?.comps && (ADMIN ? (remote.updated||0) > (db.updated||0) : (remote.updated||0) !== (db.updated||0))){
+      db = remote; if(ADMIN) localStorage.setItem(KEY, JSON.stringify(db)); render(); }
+  }catch{}
+}
+
+/* ===================== UTILITÁRIOS ===================== */
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtT = t=>t ? t.replace(/^0:/,"") : "–";
+const fmtD = d=>d ? new Date(d+"T12:00").toLocaleDateString("pt-PT",{day:"2-digit",month:"short",year:"numeric"}) : "";
+const fmtP = n=>n==null ? "–" : n.toLocaleString("pt-PT",{minimumFractionDigits:n%1?1:0, maximumFractionDigits:1});
+const num = s=>parseFloat(String(s).replace(/[\s p]/g,"").replace(",","."));
+const normEsc = e=>{ e=e.trim(); const m=e.match(/^sub[- ]?(\d+)$/i); if(m) return "s"+m[1]; if(/^s[ée]nior$/i.test(e)) return "Sénior"; const v=e.match(/^V ?(\d+)$/i); return v ? "V "+v[1] : e; };
+const escNome = e=>({"s10":"Sub-10","s12":"Sub-12","s14":"Sub-14","s16":"Sub-16","s18":"Sub-18","s20":"Sub-20","s23":"Sub-23"}[e.toLowerCase()]||e.replace(/^V /,"Vet. "));
+const escCurto = e=>e.replace(/^s(\d+)$/i,"SUB$1").replace(/^Sénior$/i,"SEN").replace(/^V /,"V").toUpperCase();
+const ini = n=>n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).map(w=>w[0]).filter((_,i,a)=>i===0||i===a.length-1).join("");
+const ord = (p,g)=>p ? p+(g==="F"?".ª":".º") : "–";
+const ordemEsc = e=>{ const n=+(e.match(/\d+/)||[0])[0]; return /^s\d/i.test(e) ? n : /^s[ée]n/i.test(e) ? 30 : 30+n; };
+const isClub = c=>CLUBES.includes(String(c).toUpperCase());
+const GEN = {F:"Femininos", M:"Masculinos"};
+const MESES = {janeiro:1,fevereiro:2,"março":3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+function epoca(){ const n=db.circuito?.nome?.match(/\d{4}\/\d{4}/); if(n) return n[0]; const d=new Date(); const y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1; return `${y}/${y+1}`; }
+
+/* ===================== LEITURA DO PDF ===================== */
+async function pdfPages(file){
+  const pdfjs = await import(PDFJS+"pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS+"pdf.worker.min.mjs";
+  const doc = await pdfjs.getDocument({data: await file.arrayBuffer()}).promise;
+  const pages = [];
+  for(let i=1;i<=doc.numPages;i++){
+    const page = await doc.getPage(i);
+    const W = page.getViewport({scale:1}).width;
+    const tc = await page.getTextContent();
+    const rows = [], rot = [];
+    for(const it of tc.items){
+      if(!it.str.trim()) continue;
+      const y = it.transform[5], x = it.transform[4];
+      if(Math.abs(it.transform[1])>0.01){ rot.push({x, s:it.str.trim()}); continue; }   // texto na vertical (nomes das provas)
+      let r = rows.find(r=>Math.abs(r.y-y)<2.5);
+      if(!r) rows.push(r={y,items:[]});
+      r.items.push({x, s:it.str.trim()});
+    }
+    rows.sort((a,b)=>b.y-a.y);
+    const j = a=>a.map(i=>i.s).join(" ").replace(/\s+/g," ").trim();
+    // cada linha: texto completo, metade esquerda, metade direita e as peças com a posição horizontal
+    const lines = rows.map(r=>{ r.items.sort((a,b)=>a.x-b.x);
+      return {t:j(r.items), left:j(r.items.filter(i=>i.x<W/2)), right:j(r.items.filter(i=>i.x>=W/2)), items:r.items, y:r.y}; });
+    lines.rot = rot.sort((a,b)=>a.x-b.x);
+    lines.W = W;
+    pages.push(lines);
+  }
+  return pages;
+}
+
+/* ---------- resultados de uma prova ---------- */
+const ESC = "(s\\d{2}|S\\d{2}|Sub ?\\d{2}|S[ée]nior|V ?\\d{2})";
+const T = "(\\d{1,2}:\\d{2}:\\d{2}(?:[.,]\\d+)?|DNF|DQ|DNS)";
+const RE_MAIN = new RegExp(`^(\\d+)º (\\d+)º (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: ${T})?(?: (\\d{1,2}:\\d{2}))?$`);
+const RE_ESC  = new RegExp(`^(\\d+)ª (\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}`);
+// Escalões jovens: cada escalão é uma corrida própria, só com o lugar no escalão
+const RE_JOVEM = new RegExp(`^(\\d+)[ºª] (\\d+) (.+?) ([A-Z]{3}|#N/D) (\\d{4}) ${ESC} (\\S+) ${T}(?: (\\d{1,2}:\\d{2}))?$`);
+const RE_TEAM = /(\d+)º (\S+) (\d+) pts/g;
+
+function parseResults(pages, fileName){
+  const isClub = c=>CLUBES.includes(c.toUpperCase());
+  const ath = new Map();               // dorsal -> atleta SCSC
+  const total = {F:0,M:0}, totalEsc = {};
+  let jovem = 0;
+  const team = {F:[],M:[]};
+  const lineCount = {};
+  let dataTxt = null;
+
+  for(const pg of pages){
+    const lines = pg.map(l=>l.t);
+    const txt = lines.join("\n");
+    const gen = /FEMININ/i.test(txt) && !/MASCULIN/i.test(txt) ? "F" : /MASCULIN/i.test(txt) && !/FEMININ/i.test(txt) ? "M" : null;
+    const isTeamPage = /COLETIV/i.test(txt);
+    for(const [li,l] of lines.entries()){
+      lineCount[l] = (lineCount[l]||0)+1;
+      if(!dataTxt){ const m = l.match(/(\d{1,2}) de ([a-zç]+) de (\d{4})/i); if(m && MESES[m[2].toLowerCase()]) dataTxt = `${m[3]}-${String(MESES[m[2].toLowerCase()]).padStart(2,"0")}-${m[1].padStart(2,"0")}`; }
+      let m;
+      if((m = l.match(RE_MAIN)) && gen){
+        total[gen]++;
+        if(isClub(m[8])){
+          ath.set(m[3], {...(ath.get(m[3])||{}), dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen,
+            posGen:+m[1], posGeral:+m[2], tempo:m[9], tempoReal:m[10]||"", ritmo:m[11]||""});
+        }
+      } else if((m = l.match(RE_ESC)) && isClub(m[8])){
+        const a = ath.get(m[3]) || {dorsal:m[3], nome:m[4], ano:+m[6], esc:m[7], gen, tempo:m[9]};
+        a.posEsc = +m[1]; ath.set(m[3], a);
+      } else if((m = l.match(RE_JOVEM)) && gen){
+        jovem++; total[gen]++;
+        const k = gen+"|"+m[6]; totalEsc[k] = (totalEsc[k]||0)+1;
+        if(isClub(m[7])) ath.set(m[2]+"|"+m[6], {dorsal:m[2], nome:m[3], ano:+m[5], esc:m[6], gen,
+          posEsc:+m[1], posGen:+m[1], posGeral:+m[1], tempo:m[8], tempoReal:"", ritmo:m[9]||"", jovem:true});
+      } else if(isTeamPage && RE_TEAM.test(l)){
+        RE_TEAM.lastIndex = 0;
+        // Coletiva: coluna da esquerda = Femininos, da direita = Masculinos
+        for(const [g,side] of [["F","left"],["M","right"]])
+          for(const x of pg[li][side].matchAll(RE_TEAM)) team[g].push({pos:+x[1], clube:x[2], pts:+x[3]});
+      }
+    }
+  }
+  // nome: linha que se repete em quase todas as páginas e parece um título
+  const nome = Object.entries(lineCount)
+    .filter(([l,n])=>n>=Math.max(2,pages.length*.5) && l.length>=12 && /[a-z]/.test(l) && !/^\d|Classif|Resultados|Impresso|Pág|_{4}|Notas|Dorsal| de \w+ de \d{4}/i.test(l))
+    .sort((a,b)=>b[1]-a[1])[0]?.[0] || fileName.replace(/\.pdf$/i,"").replace(/[_-]+/g," ");
+  const coletiva = {};
+  for(const g of ["F","M"]){
+    const me = team[g].find(p=>isClub(p.clube));
+    coletiva[g] = {pos: me?.pos ?? null, pts: me?.pts ?? null, equipas: team[g].length};
+  }
+  // nos jovens, o total de cada atleta é o número de classificados no seu escalão
+  for(const a of ath.values()) if(a.jovem) a.totalEsc = totalEsc[a.gen+"|"+a.esc];
+  return {nome, data:dataTxt || new Date().toISOString().slice(0,10), tipo: jovem ? "jovem" : "absoluto", total, coletiva,
+          atletas:[...ath.values()].filter(a=>a.posGen).sort((a,b)=>a.gen.localeCompare(b.gen)||a.posGen-b.posGen), ficheiro:fileName};
+}
+
+
+
+
+
+/* ---------- classificações gerais do circuito ---------- */
+const RE_POS = /^(\d+)\s*[ºª]$/;
+const RE_ESCAL = /^(sub[- ]?\d+|S[ée]nior|V ?\d+)$/i;
+const RE_TOT = /^([\d\s ]+,\d)\s*p$/;
+
+function isCircuito(pages){
+  const t = pages.slice(0,2).flat().map(l=>l.t).join(" ");
+  return /Classifica[çc][ãa]o (Geral Individual|Individual por Escal|Coletiva)/i.test(t) && /pontua[çc]/i.test(t);
+}
+function parseCircuito(pages){
+  const all = pages.flat().map(l=>l.t).join("\n");
+  const g = /FEMININ/i.test(all) ? "F" : /MASCULIN/i.test(all) ? "M" : null;
+  const tipo = /Coletiva/i.test(all) ? "col" : /por Escal/i.test(all) ? "esc" : "ind";
+  const nome = (all.match(/^.*\d{4}\/\d{4}.*$/m)||[""])[0].trim();
+  const imp = (all.match(/Impresso em\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/i)||[])[1] || "";
+  const out = {g, tipo, nome, impresso:imp, rows:[], total:0, porEsc:{}};
+
+  if(tipo!=="col"){
+    for(const pg of pages){
+      const heads = pg.rot.filter(r=>!/^(MC|Nº|Pontua)/i.test(r.s));
+      for(const l of pg){
+        const it = l.items; if(!it.length) continue;
+        let m = it[0].s.match(RE_POS), k = 1;
+        if(!m){ const mm = it[0].s.match(/^(\d+)\s*[ºª]\s*(.+)$/); if(!mm) continue; m = mm; it.splice(1,0,{x:it[0].x+1,s:mm[2]}); }
+        const last = it[it.length-1].s.match(RE_TOT); if(!last) continue;
+        const ie = it.findIndex((x,i)=>i>0 && RE_ESCAL.test(x.s)); if(ie<2) continue;
+        const nomeA = it.slice(1,ie).map(x=>x.s).join(" ");
+        const escA = normEsc(it[ie].s), clube = it[ie+1]?.s || "";
+        const nProvas = parseInt(it[it.length-2].s);
+        const sc = it.slice(ie+2, it.length-2);
+        out.total++; out.porEsc[escA] = (out.porEsc[escA]||0)+1;
+        if(!isClub(clube) && !(tipo==="ind" && +m[1]<=3)) continue;
+        // cada pontuação fica por baixo do nome (vertical) da prova: a prova é o cabeçalho mais próximo à direita
+        const provas = {};
+        for(const s of sc){
+          const h = heads.filter(h=>h.x>=s.x-3 && h.x<=s.x+16).sort((a,b)=>(a.x-s.x)-(b.x-s.x))[0];
+          provas[h ? h.s : "Prova "+(Object.keys(provas).length+1)] = num(s.s);
+        }
+        out.rows.push({pos:+m[1], nome:nomeA, esc:escA, clube, n:nProvas, pts:num(last[1]), provas, scsc:isClub(clube)});
+      }
+    }
+  } else {
+    for(const pg of pages){
+      // cabeçalhos das provas (horizontais, em 2-3 linhas): agrupar por coluna
+      const firstData = pg.findIndex(l=>/^atleta/i.test(l.items.find(i=>i.x>120)?.s||""));
+      const hItems = pg.slice(0, firstData<0?0:firstData).flatMap(l=>l.items.filter(i=>i.x>150 && i.x<790 && !/^\d+$/.test(i.s)).map(i=>({...i,y:l.y})));
+      hItems.sort((a,b)=>a.x-b.x);
+      const cols = [];
+      for(const h of hItems){ const c = cols.find(c=>Math.abs(c.x-h.x)<=13); if(c){ c.parts.push(h); c.x=(c.x+h.x)/2; } else cols.push({x:h.x, parts:[h]}); }
+      for(const c of cols) c.nome = c.parts.sort((a,b)=>b.y-a.y).map(p=>p.s).join(" ").replace(/\s+-\s*/g," - ");
+      let cur = null;
+      for(const l of pg){
+        const it = l.items;
+        const pm = it[0]?.s.match(RE_POS), tot = it.find(i=>/^[\d\s ]+\s*p$/.test(i.s));
+        if(pm && tot){
+          const clube = it.find(i=>i.x>it[0].x+5 && i!==tot && !/^atleta|^\d+$/i.test(i.s))?.s || "";
+          cur = {pos:+pm[1], clube, pts:num(tot.s), n:null, provas:{}, scsc:isClub(clube)};
+          out.rows.push(cur); continue;
+        }
+        if(!cur) continue;
+        const nP = it.find(i=>i.x>790 && /^\d+$/.test(i.s));
+        if(nP) cur.n = +nP.s;
+        if(it.some(i=>/^Equipa$/i.test(i.s))){
+          for(const s of it.filter(i=>i.x>150 && /^\d+(,\d+)?$/.test(i.s))){
+            const v = num(s.s); if(!v) continue;
+            const c = cols.sort((a,b)=>Math.abs(a.x-s.x)-Math.abs(b.x-s.x))[0];
+            cur.provas[c && Math.abs(c.x-s.x)<25 ? c.nome : "Prova "+(Object.keys(cur.provas).length+1)] = v;
+          }
+          if(!cur.nomeLongo){ const nl = it.find(i=>i.x<139 && !/^\d/.test(i.s)); if(nl) cur.nomeLongo = nl.s; }
+        }
+      }
+    }
+    out.rows.sort((a,b)=>a.pos-b.pos);
+    out.total = out.rows.length;
+  }
+  return out;
+}
+
+/* ---------- importar vários PDFs ---------- */
+async function handleFiles(files){
+  pending = {circ:[], provas:[], cal:null};
+  $("parseForm").hidden = true; $("btnSave").disabled = true;
+  const msg = [];
+  for(const f of files){
+    $("parseMsg").textContent = `A ler ${f.name}…`;
+    try{
+      const pages = await pdfPages(f);
+      if(isCalendario(pages)){
+        const cal = parseCalendario(pages);
+        if(!cal.provas.length) throw new Error("não encontrei provas no calendário");
+        pending.cal = cal;
+        msg.push(`✓ <b>${esc(f.name)}</b> — Calendário: ${cal.provas.filter(p=>!p.fora).length} provas do circuito + ${cal.provas.filter(p=>p.fora).length} outras`);
+      } else if(isCircuito(pages)){
+        const c = parseCircuito(pages);
+        if(!c.g) throw new Error("não percebi se é femininos ou masculinos");
+        pending.circ.push(c);
+        const me = c.rows.filter(r=>r.scsc);
+        msg.push(`✓ <b>${esc(f.name)}</b> — Geral ${c.tipo==="ind"?"individual":c.tipo==="esc"?"por escalões":"coletiva"} ${GEN[c.g].toLowerCase()}: `+
+          (c.tipo==="col" ? (me[0]?`SCSC em ${me[0].pos}.º de ${c.total} clubes (${fmtP(me[0].pts)} p)`:`SCSC não aparece (${c.total} clubes)`)
+                          : `${me.length} atleta(s) SCSC em ${c.total}`));
+      } else {
+        const res = parseResults(pages.map(p=>p.map(l=>({t:l.t,left:l.left,right:l.right}))), f.name);
+        if(!res.total.F && !res.total.M) throw new Error("não encontrei resultados neste PDF");
+        pending.provas.push(res);
+        msg.push(`✓ <b>${esc(f.name)}</b> — Prova: ${esc(res.nome)}${res.tipo==="jovem"?" (jovens)":""}, ${res.atletas.length} atleta(s) SCSC`);
+      }
+    }catch(e){ console.error(e); msg.push(`<span class="err">✗ ${esc(f.name)}: ${esc(e.message||e)}</span>`); }
+  }
+  $("parseMsg").innerHTML = msg.join("<br>");
+  if(pending.provas.length===1){ $("cNome").value = pending.provas[0].nome; $("cData").value = pending.provas[0].data; $("parseForm").hidden = false; }
+  $("btnSave").disabled = !(pending.circ.length || pending.provas.length || pending.cal);
+}
+
+/* ---------- calendário (quadro de provas) ---------- */
+const MES3 = {jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+const RE_CAL = /^(\d{1,2})\/(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\s*(segunda|terça|quarta|quinta|sexta|sábado|domingo)\s*(.+?)\s+(\d[\d.,\-]*\s?(?:k|m)(?![a-zà-ú]))(.*)$/i;
+function isCalendario(pages){ return /QUADRO DE PROVAS/i.test(pages.slice(0,1).flat().map(l=>l.t).join(" ")); }
+function parseCalendario(pages){
+  const all = pages.flat().map(l=>l.t).join("\n");
+  const ep = all.match(/(\d{4})\/(\d{4})/); const y0 = ep ? +ep[1] : new Date().getFullYear();
+  const atual = (all.match(/Actualizado em:\s*([\w-]+)/i)||[])[1] || "";
+  const provas = []; let fora = false;
+  for(const pg of pages) for(const l of pg){
+    if(/Outras Provas/i.test(l.t)) fora = true;
+    const m = l.t.match(RE_CAL); if(!m) continue;
+    const mes = MES3[m[2].toLowerCase()], ano = mes>=10 ? y0 : y0+1;   // época: out→dez no 1.º ano, jan→set no 2.º
+    const resto = m[6];
+    provas.push({data:`${ano}-${String(mes).padStart(2,"0")}-${m[1].padStart(2,"0")}`, nome:m[4].replace(/\s+/g," ").trim(),
+      km:m[5].replace(/\s+/g," ").trim(), mc:!fora && /\bMC\b/.test(resto), coletiva:/Coletiva/i.test(resto),
+      jovens:!fora && /\bok\b/i.test(resto), cr:/\bCR\b|C\. ?R\./.test(m[4]), fora});
+  }
+  provas.sort((a,b)=>a.data.localeCompare(b.data));
+  return {epoca: ep ? ep[0] : "", atualizado: atual, provas};
+}
+const hojeISO = ()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const dDate = s=>new Date(s+"T12:00");
+function tick(){
+  const d = new Date();
+  const dia = d.toLocaleDateString("pt-PT",{weekday:"long"});
+  $("clock").innerHTML = `${esc(dia)} · ${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<b>${d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})}</b>`;
+  if($("next").dataset.dia !== hojeISO()) renderNext();
+}
+function renderNext(){
+  const el = $("next"); el.dataset.dia = hojeISO();
+  const ps = (db.calendario?.provas||[]).filter(p=>!p.fora);
+  const nx = ps.find(p=>p.data>=hojeISO());
+  if(!nx){ el.style.display = ps.length ? "" : "none"; el.innerHTML = `<div class="t">Calendário<b>Ver provas</b></div>`; return; }
+  el.style.display = "";
+  const dd = dDate(nx.data), dias = Math.round((dd - dDate(hojeISO()))/864e5);
+  const quando = dias===0 ? "Hoje" : dias===1 ? "Amanhã" : `Daqui a ${dias} dias`;
+  el.innerHTML = `<div class="d"><small>${dd.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}</small><b>${dd.getDate()}</b></div>
+    <div class="t">Próxima prova · ${quando}<b>${esc(nx.nome)}</b>${esc(dd.toLocaleDateString("pt-PT",{weekday:"long"}))} · ${esc(nx.km)}${nx.coletiva?" · coletiva":""}</div>`;
+}
+function renderCal(){
+  const C = db.calendario; const h = hojeISO();
+  if(!C){ $("cal").innerHTML = `<div class="empty">Ainda sem calendário. Importa o PDF do quadro de provas.</div>`; return; }
+  const nx = C.provas.find(p=>!p.fora && p.data>=h);
+  const row = p=>{ const d=dDate(p.data); return `<div class="ev ${p.data<h?"past":""} ${p===nx?"nx":""}">
+    <div class="dt">${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<small>${d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","")}</small></div>
+    <div class="nm">${esc(p.nome)}<small>${esc(p.km)}</small></div>
+    <div class="tg">${p.mc?'<span class="mc">MC</span>':""}${p.coletiva?"<span>Coletiva</span>":""}${p.jovens?"<span>Jovens</span>":""}${p.cr?"<span>CR</span>":""}</div></div>`; };
+  $("cal").innerHTML = `<div class="small" style="color:var(--mut);font-size:12px;margin:0 6px 8px">Madeira a Correr ${esc(C.epoca)}${C.atualizado?` · atualizado a ${esc(C.atualizado)}`:""}</div>`
+    + C.provas.filter(p=>!p.fora).map(row).join("")
+    + (C.provas.some(p=>p.fora) ? `<h4>Outras provas (fora do circuito)</h4>` + C.provas.filter(p=>p.fora).map(row).join("") : "");
+  setTimeout(()=>$("cal").querySelector(".nx")?.scrollIntoView({block:"center"}), 50);
+}
+
+/* ===================== RENDER ===================== */
+const filt = a=>{ const q=$("q").value.trim().toLowerCase();
+  return (!gen||a.gen===gen)&&(!escF||a.esc===escF)&&(!q||a.nome.toLowerCase().includes(q)); };
+const medal = (p,cor=true)=>`<div class="medal ${cor&&p<=3?"m"+p:""}">${p}</div>`;
+const avatar = (n,p)=>`<div class="av">${esc(ini(n))}${p?`<span class="md ${p<=3?"m"+p:""}">${p}</span>`:""}</div>`;
+const gens = ()=> gen ? [gen] : ["F","M"];
+
+function racesHtml(provas){
+  const e = Object.entries(provas||{}); if(!e.length) return "";
+  const best = Math.max(...e.map(x=>x[1]));
+  return `<div class="races">${e.map(([k,v])=>`<span class="${v===best?"best":""}" title="${esc(k)}">${esc(k)} <b>${fmtP(v)}</b></span>`).join("")}</div>`;
+}
+function athRow(r, posShown, sub, bigSub, g){
+  return `<div class="row ${r.scsc?"me":""}">${medal(posShown)}${avatar(r.nome)}
+    <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(r.nome)}</div>
+      <div class="c"><span class="tag ${g}"></span>${sub}</div>
+      <div class="meta">${escCurto(r.esc)} · ${r.n} prova${r.n!==1?"s":""} · ${esc(r.clube)}</div>${racesHtml(r.provas)}</div>
+    <div class="big"><b style="font-size:28px">${fmtP(r.pts)}</b><small>${bigSub}</small></div></div>`;
+}
+
+function renderCirc(){
+  const C = db.circuito;
+  if(!C){ return `<div class="ghead"><div class="k">Destaque</div><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
+  let html = `<div class="ghead"><div class="k">Destaque · classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
+    <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações</p></div>
+    <div class="tabs" id="ctabs" style="margin-top:14px">
+      ${[["ind","Individual"],["esc","Escalões"],["col","Coletiva"]].map(([k,l])=>`<button class="tab ${ctab===k?"on":""}" data-c="${k}">${l}</button>`).join("")}
+    </div>`;
+  for(const g of gens()){
+    const D = C[g]?.[ctab];
+    const head = `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${
+      !D ? "sem dados" : ctab==="col" ? `${D.total} clubes` : `${D.total} atletas classificados`}</span></div></div>`;
+    if(!D){ html += head + `<div class="note">Falta importar o PDF ${ctab==="ind"?"individual":ctab==="esc"?"por escalões":"coletivo"} ${GEN[g].toLowerCase()}.</div>`; continue; }
+
+    if(ctab==="ind"){
+      const me = D.rows.filter(r=>r.scsc).map(r=>({...r,gen:g})).filter(filt);
+      const lider = D.rows.find(r=>r.pos===1);
+      html += head + (me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} geral ${g==="F"?"feminina":"masculina"} de ${D.total} · ${escNome(r.esc)}`, `${ord(r.pos,g)} / ${D.total}`, g)).join("")}</div>`
+                                 : `<div class="empty">Nenhum atleta SCSC para estes filtros</div>`)
+        + (lider ? `<div class="note" style="padding-top:10px">Líder: ${esc(lider.nome)} (${esc(lider.clube)}) com ${fmtP(lider.pts)} pontos.</div>` : "");
+    } else if(ctab==="esc"){
+      const me = D.rows.filter(r=>r.scsc).map(r=>({...r,gen:g})).filter(filt).sort((a,b)=>a.pos-b.pos||ordemEsc(a.esc)-ordemEsc(b.esc));
+      const pod = me.filter(r=>r.pos<=3);
+      html += head;
+      if(pod.length) html += `<div class="sec" style="padding-top:0"><div class="podium">${pod.map(r=>`
+        <div class="pcard g${r.pos}">${avatar(r.nome,r.pos)}
+          <div class="who"><div class="n">${esc(r.nome)}</div><div class="c"><span class="tag ${g}"></span>${ord(r.pos,g)} ${esc(escNome(r.esc))} de ${D.porEsc[r.esc]||"?"}</div>
+          <div class="meta">${escCurto(r.esc)} · ${r.n} prova${r.n!==1?"s":""}</div></div>
+          <div class="big"><b>${fmtP(r.pts)}</b><small>pontos</small></div></div>`).join("")}</div></div>`;
+      html += me.length ? `<div class="rows">${me.map(r=>athRow(r, r.pos, `${ord(r.pos,g)} ${escNome(r.esc)} de ${D.porEsc[r.esc]||"?"}`, `${ord(r.pos,g)} ${escCurto(r.esc)}`, g)).join("")}</div>`
+                        : `<div class="empty">Nenhum atleta SCSC nesta classificação${C[g]?.ind?.rows.some(r=>r.scsc&&r.esc==="Sénior")?" (os seniores não entram na classificação por escalões)":""}</div>`;
+    } else {
+      const me = D.rows.find(r=>r.scsc);
+      const max = Math.max(...D.rows.map(r=>r.pts));
+      html += head + `<div class="sec" style="padding-top:0"><div class="teams">
+          <div class="tcard"><small>Santacruzense</small><b style="color:var(--${g.toLowerCase()})">${me?me.pos+".º":"–"}</b><span>${me?`${fmtP(me.pts)} pontos · ${me.n??"?"} prova${me.n!==1?"s":""} · ${D.total} clubes`:"não aparece na classificação"}</span></div>
+          ${me && Object.keys(me.provas).length ? `<div class="tcard"><small>Pontos da equipa por prova</small>${racesHtml(me.provas)}</div>` : ""}
+        </div></div>
+        <div class="clubs">${D.rows.map(r=>`<div class="club ${r.scsc?"me":""}"><span>${r.pos}.º</span><span>${esc(r.clube)}</span>
+          <div class="bar"><i style="width:${(r.pts/max*100).toFixed(1)}%"></i></div><span class="pp">${fmtP(r.pts)}</span></div>`).join("")}</div>`;
+    }
+  }
+  return html;
+}
+
+function renderProvas(comps){
+  if(!comps.length) return `<div class="ghead"><div class="k">Resultados por prova</div><h2>Provas</h2><p>Ainda sem provas importadas.</p></div><div style="height:22px"></div>`;
+  if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
+  const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
+  const arr = c.atletas.filter(filt).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
+  const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
+  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Jovens":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCSC</p></div>
+    <div class="tabs" id="tabs" style="margin-top:14px">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Jovens":""}</button>`).join("")}</div>
+    <div class="sec"><div class="teams">
+      ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
+      <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>
+    </div></div>
+    ${arr.length ? `<div class="rows">${arr.map((a,i)=>`
+      <div class="row">${medal(i+1,false)}${avatar(a.nome, a.posEsc&&a.posEsc<=3?a.posEsc:null)}
+        <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(a.nome)}</div>
+          <div class="c"><span class="tag ${a.gen}"></span>${a.jovem ? `${ord(a.posEsc,a.gen)} ${escNome(a.esc)} de ${a.totalEsc}` : `${a.posEsc?ord(a.posEsc,a.gen)+" ":""}${escNome(a.esc)} · ${ord(a.posGen,a.gen)} ${a.gen==="F"?"feminina":"masculino"} de ${c.total[a.gen]}`}</div>
+          <div class="meta">${escCurto(a.esc)}${a.jovem?"":` · ${a.posGeral}.º geral`} · Nº ${esc(a.dorsal)}</div></div>
+        <div class="big"><b style="font-size:28px">${esc(fmtT(a.tempo))}</b><small>${a.ritmo?esc(a.ritmo)+" /km":""}</small></div></div>`).join("")}</div>`
+      : `<div class="empty">Sem atletas para estes filtros</div>`}`;
+}
+
+function render(){
+  renderNext();
+  $("epoca").textContent = epoca();
+  const comps = [...db.comps].sort((a,b)=>b.data.localeCompare(a.data));
+  const C = db.circuito;
+
+  // escalões (chips): do circuito e das provas
+  const escs = new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)));
+  for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
+  const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
+  $("escChips").innerHTML = escArr.length>1 ? [["","Todos os escalões"],...escArr.map(e=>[e,escNome(e)])].map(([v,l])=>
+    `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
+
+  $("circBox").innerHTML = renderCirc();
+  $("provasBox").innerHTML = renderProvas(comps);
+  $("teamBox").innerHTML = comps.length ? `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Coletiva em cada prova</h2><span>Lugar do SCSC</span></div></div>
+    ${comps.map(c=>`<div class="crow"><div class="nm"><b>${esc(c.nome)}${c.tipo==="jovem"?" · Jovens":""}</b><small>${esc(fmtD(c.data))}</small></div>
+      ${["F","M"].map(g=>c.coletiva[g].pos?`<span class="pill ${g}">${c.coletiva[g].pos}.º ${g} · ${c.coletiva[g].equipas}</span>`:`<span class="pill no">${g} –</span>`).join("")}</div>`).join("")}` : "";
+}
+
+/* ===================== INTERAÇÃO ===================== */
+document.addEventListener("click", e=>{
+  const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; render(); return; }
+  const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
+});
+$("genChips").onclick = e=>{ const b=e.target.closest(".chip"); if(!b) return; gen=b.dataset.g;
+  [...$("genChips").children].forEach(x=>x.classList.toggle("on",x===b)); render(); };
+$("escChips").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ escF=b.dataset.e; render(); } };
+$("q").oninput = render;
+$("btnRules").onclick = ()=>$("rules").showModal();
+$("next").onclick = ()=>{ renderCal(); $("calDlg").showModal(); };
+
+if(ADMIN){ $("btnAdmin").hidden = false; document.title = "Gestão · " + document.title;
+  const r = document.createElement("meta"); r.name="robots"; r.content="noindex,nofollow"; document.head.appendChild(r); }
+$("btnAdmin").onclick = ()=>{ pending=null; $("parseMsg").textContent=""; $("parseForm").hidden=true; $("btnSave").disabled=true; $("dlg").showModal(); };
+const drop = $("drop");
+drop.onclick = ()=>$("pdfIn").click();
+$("pdfIn").onchange = e=>{ const f=[...e.target.files]; if(f.length) handleFiles(f); e.target.value=""; };
+drop.ondragover = e=>{ e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = ()=>drop.classList.remove("over");
+drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); const f=[...e.dataTransfer.files].filter(x=>/pdf$/i.test(x.name)||x.type==="application/pdf"); if(f.length) handleFiles(f); };
+$("frm").onsubmit = ev=>{
+  if(ev.submitter?.value!=="ok" || !pending) return;
+  if(pending.cal) db.calendario = pending.cal;
+  for(const c of pending.circ){
+    db.circuito ??= {};
+    if(c.nome) db.circuito.nome = c.nome;
+    if(c.impresso) db.circuito.impresso = c.impresso;
+    db.circuito[c.g] ??= {};
+    db.circuito[c.g][c.tipo] = {total:c.total, porEsc:c.porEsc, rows: c.tipo==="col" ? c.rows : c.rows.filter(r=>r.scsc || (c.tipo==="ind" && r.pos<=3))};
+    ctab = "ind";
+  }
+  pending.provas.forEach((p,i)=>{
+    const comp = {...p};
+    if(pending.provas.length===1){ comp.nome = $("cNome").value.trim()||p.nome; comp.data = $("cData").value||p.data; }
+    // mesma prova = mesmo nome, data e tipo (o PDF jovem e o principal ficam separados)
+    const k = db.comps.findIndex(c=>c.nome===comp.nome && c.data===comp.data && (c.tipo||"absoluto")===comp.tipo);
+    comp.id = k>=0 ? db.comps[k].id : crypto.randomUUID();
+    if(k>=0) db.comps[k]=comp; else db.comps.push(comp);
+    tab = comp.id;
+  });
+  pending = null; save();
+};
+$("btnDelete").onclick = ()=>{
+  const c = db.comps.find(x=>x.id===tab); if(!c){ alert("Abre primeiro, em Resultados por prova, a prova que queres apagar."); return; }
+  if(confirm(`Apagar "${c.nome}" (${fmtD(c.data)})?`)){ db.comps = db.comps.filter(x=>x.id!==tab); tab=null; save(); }
+};
+$("btnExport").onclick = ()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));
+  a.download="dados.json"; a.click();
+};
+$("btnImport").onclick = ()=>$("jsonIn").click();
+$("jsonIn").onchange = async e=>{
+  try{ const d = JSON.parse(await e.target.files[0].text()); if(!Array.isArray(d.comps)) throw 0; db=d; save(); }catch{ alert("Ficheiro inválido"); }
+};
+
+render();
+tick(); setInterval(tick, 1000);
+pullShared();
+setInterval(pullShared, REFRESH_S*1000);
+</script>
+</body>
+</html>

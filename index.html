@@ -157,6 +157,22 @@
   .pill.F{background:var(--f)}.pill.M{background:var(--m)}.pill.no{background:#e4e8ed;color:var(--mut)}
 
   /* patrocínios */
+  /* painel: pódios e posições da época */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px 22px 0}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+  .kpi b{display:block;font-size:34px;font-weight:600;line-height:1.1;margin-top:6px}
+  .kpi span{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+  .kpi .pods{display:flex;gap:12px;margin-top:8px}
+  .kpi .pods i{font-style:normal;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--ink)}
+  .kpi .pods i:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+  .dist{padding:20px 22px 22px}
+  .dist h3{margin:0 0 12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+  .dist .bars{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;align-items:end;height:130px}
+  .dist .bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+  .dist .bar b{font-size:12px;font-weight:600;margin-bottom:4px}
+  .dist .bar i{width:100%;max-width:40px;border-radius:6px 6px 2px 2px;background:#d3dae1;min-height:3px}
+  .dist .bar small{font-size:11px;color:var(--mut);margin-top:6px}
   .spons{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(13,27,42,.08);padding:18px 22px;margin-bottom:22px;overflow:hidden}
   .spons .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);text-align:center;margin-bottom:14px}
   .spons .main{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(8px,2.4vw,26px);margin-bottom:14px}
@@ -218,6 +234,8 @@
     .clubs{padding:0 14px 14px}
     .crow{padding:12px 14px;flex-wrap:wrap}
     .spons{padding:14px 10px}
+    .kpis{grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}.kpi{padding:12px}.kpi b{font-size:28px}.kpi .pods{gap:8px}
+    .dist{padding:16px}.dist .bars{gap:4px;height:100px}
     .pcard{gap:10px;padding:12px}
     .who .n{font-size:16px}
     .cal .ev{grid-template-columns:66px 1fr;gap:8px}
@@ -268,6 +286,8 @@
   <div class="glass" id="circBox"></div>
   <!-- faixa de patrocínios (lista em patrocinios.json) -->
   <section class="spons" id="spons" hidden></section>
+  <!-- painel: pódios e posições da época -->
+  <div class="glass" id="dashBox"></div>
   <!-- resultados de cada prova -->
   <div class="glass" id="provasBox"></div>
   <div class="glass" id="teamBox"></div>
@@ -693,6 +713,35 @@ function renderSpons(){
   acerta();
 }
 
+// Painel da época: pódios e posições dos atletas SCSC em todas as provas (segue os filtros de género e escalão)
+function renderDash(){
+  if(!db.comps.length) return "";
+  const parts = db.comps.flatMap(c=>c.atletas.filter(filt).map(a=>({...a, c})));
+  const nAtl = new Set(parts.map(a=>a.nome)).size, nProv = new Set(parts.map(a=>a.c.id)).size;
+  const pod = [1,2,3].map(p=>parts.filter(a=>a.posEsc===p).length), nPod = pod[0]+pod[1]+pod[2];
+  const top10 = parts.filter(a=>a.posEsc && a.posEsc<=10).length;
+  const gs = gen ? [gen] : ["F","M"];
+  const colPod = escF ? null : db.comps.flatMap(c=>gs.map(g=>c.coletiva?.[g]?.pos)).filter(p=>p && p<=3).length;
+  const best = parts.filter(a=>a.c.tipo!=="jovem" && a.posGen).sort((a,b)=>a.posGen-b.posGen)[0];
+  const dist = Array.from({length:10}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
+  const cores = ["var(--gold)","var(--silver)","var(--bronze)"];
+  const filtro = [gen?GEN[gen].toLowerCase():"", escF?escNome(escF):""].filter(Boolean).join(" · ");
+  const kpi = (t,v,sub)=>`<div class="kpi"><small>${t}</small><b>${v}</b>${sub}</div>`;
+  return `<div class="ghead"><div class="k">Balanço da época</div><h2>Pódios e posições</h2>
+      <p>Resultados dos atletas SCSC em todas as provas até agora${filtro?` · <b>${esc(filtro)}</b>`:""} · lugares por escalão</p></div>
+    <div class="kpis">
+      ${kpi("Pódios", nPod, `<div class="pods">${pod.map((n,i)=>`<i style="--c:${cores[i]}" title="${i+1}.º lugar">${n}</i>`).join("")}</div>`)}
+      ${kpi("Vitórias", pod[0], `<span>1.º lugar no escalão</span>`)}
+      ${kpi("Top 10", top10, `<span>de ${parts.length} resultado${parts.length!==1?"s":""}</span>`)}
+      ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
+      ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}</span>`)}
+      ${best ? kpi("Melhor na geral", ord(best.posGen,best.gen), `<span>${esc(best.nome)} · ${esc(nomeCurto(best.c.nome))}</span>`) : ""}
+    </div>
+    <div class="dist"><h3>Lugares no escalão</h3>
+      <div class="bars">${dist.map((n,i)=>`<div class="bar"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%;${i<3&&n?`background:${cores[i]}`:""}"></i><small>${i+1}.º</small></div>`).join("")}</div>
+    </div>`;
+}
+
 /* ===================== RENDER ===================== */
 const filt = a=>{ const q=($("q")?.value||"").trim().toLowerCase();
   return (!gen||a.gen===gen)&&(!escF||a.esc===escF)&&(!q||a.nome.toLowerCase().includes(q)); };
@@ -830,6 +879,7 @@ function render(){
     `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" style="padding:7px 14px;font-size:11px">${esc(l)}</button>`).join("") : "";
 
   $("circBox").innerHTML = renderCirc();
+  $("dashBox").innerHTML = renderDash();
   $("provasBox").innerHTML = renderProvas(comps);
   $("teamBox").innerHTML = comps.length ? `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Coletiva em cada prova</h2><span>Lugar do SCSC</span></div></div>
     ${comps.map(c=>`<div class="crow"><div class="nm"><b>${esc(c.nome)}${c.tipo==="jovem"?" · Jovens":""}</b><small>${esc(fmtD(c.data))}</small></div>

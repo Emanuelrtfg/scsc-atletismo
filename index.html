@@ -289,7 +289,6 @@
   <div class="glass" id="dashBox"></div>
   <!-- resultados de cada prova -->
   <div class="glass" id="provasBox"></div>
-  <div class="glass" id="teamBox"></div>
 </main>
 
 <footer><div class="wrap"><span>SCSC · Sporting Club Santacruzense</span><span>Resultados oficiais: Associação de Atletismo da Madeira</span></div></footer>
@@ -887,9 +886,6 @@ function render(){
   $("circBox").innerHTML = renderCirc();
   $("dashBox").innerHTML = renderDash();
   $("provasBox").innerHTML = renderProvas(comps);
-  $("teamBox").innerHTML = comps.length ? `<div class="sec" style="padding-bottom:12px"><div class="sec-h"><h2>Coletiva em cada prova</h2><span>Lugar do SCSC</span></div></div>
-    ${comps.map(c=>`<div class="crow"><div class="nm"><b>${esc(c.nome)}${c.tipo==="jovem"?" · Jovens":""}</b><small>${esc(fmtD(c.data))}</small></div>
-      ${["F","M"].map(g=>c.coletiva[g].pos?`<span class="pill ${g}">${c.coletiva[g].pos}.º ${g} · ${c.coletiva[g].equipas}</span>`:`<span class="pill no">${g} –</span>`).join("")}</div>`).join("")}` : "";
 }
 
 /* ===================== INTERAÇÃO ===================== */

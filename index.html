@@ -912,7 +912,7 @@ function renderDash(){
   const stat = (ic,v,t,sub)=>`<div class="dstat"><span class="di">${ico[ic]}</span><div><b>${v}</b><small>${t}</small>${sub?`<span>${sub}</span>`:""}</div></div>`;
   // pódio clássico: 2.º à esquerda, 1.º ao centro (mais alto), 3.º à direita
   const degrau = (p,h)=>`<div class="dg p${p}"><div class="md" title="${p}.º lugar">${pod[p-1]}</div><div class="st" style="height:${h}px"><span>${p}.º</span></div></div>`;
-  return `<div class="ghead"><div class="k">Balanço da época atual</div><h2>Pódios e posições</h2></div>
+  return `<div class="ghead"><div class="k">Balanço da época atual</div></div>
     <div class="dgrid">
       <div class="dpod">
         <div class="dtop"><b>${nPod}</b><span>pódio${nPod!==1?"s":""} de escalão<small>contando 1.º, 2.º e 3.º lugares</small></span></div>

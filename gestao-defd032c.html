@@ -783,7 +783,7 @@ function renderCal(){
   const row = p=>{ const d=dDate(p.data); return `<div class="ev ${p.data<h?"past":""} ${p===nx?"nx":""}">
     <div class="dt">${d.getDate()} ${d.toLocaleDateString("pt-PT",{month:"short"}).replace(".","")}<small>${d.toLocaleDateString("pt-PT",{weekday:"short"}).replace(".","")}</small></div>
     <div class="nm">${esc(p.nome)}<small>${esc(p.km)}</small></div>
-    <div class="tg">${p.mc?'<span class="mc">MC</span>':""}${p.coletiva?"<span>Coletiva</span>":""}${p.jovens?"<span>Jovens</span>":""}${p.cr?"<span>CR</span>":""}</div></div>`; };
+    <div class="tg">${p.mc?'<span class="mc">MC</span>':""}${p.coletiva?"<span>Coletiva</span>":""}${p.jovens?"<span>Mini MC</span>":""}${p.cr?"<span>CR</span>":""}</div></div>`; };
   $("cal").innerHTML = `<div class="small" style="color:var(--mut);font-size:12px;margin:0 6px 8px">Madeira a Correr ${esc(C.epoca)}${C.atualizado?` · atualizado a ${esc(C.atualizado)}`:""}</div>`
     + C.provas.filter(p=>!p.fora).map(row).join("")
     + (C.provas.some(p=>p.fora) ? `<h4>Outras provas (fora do circuito)</h4>` + C.provas.filter(p=>p.fora).map(row).join("") : "");
@@ -991,8 +991,8 @@ function renderProvas(comps){
   const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
   const arr = c.atletas.filter(filt).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
   const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
-  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Jovens":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
-    <div class="tabs" id="tabs">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Jovens":""}</button>`).join("")}</div>
+  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Mini Madeira a Correr":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
+    <div class="tabs" id="tabs">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Mini Madeira a Correr":""}</button>`).join("")}</div>
     <div class="sec"><div class="teams">
       ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
       <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>

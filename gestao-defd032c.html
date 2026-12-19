@@ -73,10 +73,16 @@
   .ein .chip{background:#fff;border-color:var(--line);color:var(--ink);padding:7px 14px;font-size:11px}
   .ein .chip:hover{border-color:#b9c3cc}
   .ein .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .pfil{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 22px 0}
+  .pfil .seg{margin:0}
+  .seg .gdot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+  .seg em{font-style:normal;opacity:.55;margin-left:4px;font-variant-numeric:tabular-nums}
+  .pnote{padding:12px 22px 14px;font-size:12.5px;color:var(--mut)}
+  #provasBox .pfil + .sec{padding-top:12px}
   .seg{display:inline-flex;margin:12px 22px 0;padding:4px;border-radius:999px;background:#eef1f4;gap:4px}
   .seg button{border:0;background:none;padding:7px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap}
   .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,32,.12)}
-  @media (max-width:600px){.seg{margin:10px 12px 0;display:flex}.seg button{flex:1;padding:7px 8px;font-size:12px}}
+  @media (max-width:600px){.pfil{flex-direction:column;align-items:stretch;padding:10px 12px 0;gap:8px}.seg{display:flex}.seg button{flex:1;padding:7px 6px;font-size:12px}.pnote{padding:10px 14px 12px}}
   .pgen{padding:12px 22px 0!important}
   .pgen .chip b{font-weight:600;opacity:.6;margin-left:2px}
   .pgen .chip:disabled{opacity:.4;cursor:default}
@@ -1006,19 +1012,23 @@ function renderProvas(comps){
   const irmas = grupos.find(g=>g.includes(c));
   const todos = c.atletas.filter(filt);
   const nG = g=>todos.filter(a=>a.gen===g).length;
-  if(provaGen && !nG(provaGen)) provaGen = "";
-  const arr = todos.filter(a=>!provaGen || a.gen===provaGen).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
+  const provaGenUsar = (nG("F") && nG("M")) ? provaGen : "";
+  const arr = todos.filter(a=>!provaGenUsar || a.gen===provaGenUsar).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
   const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
   return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
     <div class="tabs" id="tabs">${grupos.map(gr=>{ const on = gr.includes(c); const alvo = on ? c : (gr.find(x=>x.tipo===c.tipo) || gr[0]);
       return `<button class="tab ${on?"on":""}" data-t="${alvo.id}">${esc(gr[0].nome.replace(/^[IVXLC]+ /,""))}</button>`; }).join("")}</div>
-    ${irmas.length>1 ? `<div class="seg" id="provaTipo">${irmas.map(x=>`<button class="${x===c?"on":""}" data-t="${x.id}" aria-pressed="${x===c}">${x.tipo==="jovem"?"Mini Madeira a Correr":"Madeira a Correr"}</button>`).join("")}</div>` : ""}
-    <div class="chips ein pgen" id="provaGen">${[["","Todos",todos.length],["F","Femininos",nG("F")],["M","Masculinos",nG("M")]].map(([k,l,n])=>
-      `<button class="chip ${provaGen===k?"on":""}" data-g="${k}" ${n||!k?"":"disabled"} aria-pressed="${provaGen===k}">${k?`<span class="gdot" style="background:var(--${k.toLowerCase()})"></span>`:""}${l} <b>${n}</b></button>`).join("")}</div>
-    <div class="sec"><div class="teams">
-      ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
-      <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>
-    </div></div>
+    ${(()=>{ // uma só linha de filtros, com o mesmo estilo; só aparece o que tem conteúdo
+      const tipo = irmas.length>1 ? `<div class="seg" id="provaTipo" role="group" aria-label="Corrida">${irmas.map(x=>`<button class="${x===c?"on":""}" data-t="${x.id}" aria-pressed="${x===c}">${x.tipo==="jovem"?"Mini Madeira a Correr":"Madeira a Correr"}</button>`).join("")}</div>` : "";
+      const gens2 = nG("F") && nG("M");
+      const gen = gens2 ? `<div class="seg" id="provaGen" role="group" aria-label="Género">${[["","Todos"],["F","Femininos"],["M","Masculinos"]].map(([k,l])=>`<button class="${provaGen===k?"on":""}" data-g="${k}" aria-pressed="${provaGen===k}">${k?`<span class="gdot" style="background:var(--${k.toLowerCase()})"></span>`:""}${l} <em>${k?nG(k):todos.length}</em></button>`).join("")}</div>` : "";
+      return tipo||gen ? `<div class="pfil">${tipo}${gen}</div>` : "";
+    })()}
+    ${(()=>{
+      const cards = ["F","M"].filter(g=>c.coletiva[g].pos).map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos}.º</b><span>${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas</span></div>`);
+      if(podEsc.length) cards.push(`<div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")}</span></div>`);
+      return cards.length ? `<div class="sec"><div class="teams">${cards.join("")}</div></div>` : `<div class="pnote">Sem classificação coletiva nem pódios de escalão nesta corrida.</div>`;
+    })()}
     ${arr.length ? `<div class="rows">${arr.map((a,i)=>`
       <div class="row">${medal(i+1,false)}${avatar(a.nome, a.posEsc&&a.posEsc<=3?a.posEsc:null)}
         <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(a.nome)}</div>
@@ -1050,7 +1060,7 @@ document.addEventListener("click", e=>{
   const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; if(ctab==="col") escF = ""; render(); return; }
   const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
   const st = e.target.closest("#provaTipo button"); if(st){ tab = st.dataset.t; render(); }
-  const pg = e.target.closest("#provaGen .chip"); if(pg && !pg.disabled){ provaGen = pg.dataset.g; render(); }
+  const pg = e.target.closest("#provaGen button"); if(pg){ provaGen = pg.dataset.g; render(); }
 });
 // escalões (dentro da classificação geral): clicar filtra; clicar de novo no mesmo volta a mostrar todos
 document.addEventListener("click", e=>{ const b = e.target.closest("#escChips .chip"); if(b){ escF = escF===b.dataset.e ? "" : b.dataset.e; render(); } });

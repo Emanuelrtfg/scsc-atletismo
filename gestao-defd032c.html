@@ -73,6 +73,11 @@
   .ein .chip{background:#fff;border-color:var(--line);color:var(--ink);padding:7px 14px;font-size:11px}
   .ein .chip:hover{border-color:#b9c3cc}
   .ein .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .pgen{padding:12px 22px 0!important}
+  .pgen .chip b{font-weight:600;opacity:.6;margin-left:2px}
+  .pgen .chip:disabled{opacity:.4;cursor:default}
+  .pgen .gdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .pgen .chip.on .gdot{box-shadow:0 0 0 2px #fff}
   .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:26px}
   .stats div{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
   .stats b{display:block;font-size:28px;font-weight:500;letter-spacing:0;opacity:1}
@@ -463,6 +468,7 @@ const empty = ()=>({updated:0, comps:[], circuito:null});
 let db = (ADMIN && loadLocal()) || empty();
 let ctab = "ind";        // separador do destaque: ind | esc | col
 let tab = null;          // id da prova aberta
+let provaGen = "";        // "", "F" ou "M": subdivisão dentro de cada prova
 let gen = "", escF = "";
 let pending = null;      // {circ, provas:[]}
 
@@ -989,10 +995,15 @@ function renderProvas(comps){
   if(gen || escF){ const v = comps.filter(c=>c.atletas.some(filt)); if(v.length) comps = v; }
   if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
   const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
-  const arr = c.atletas.filter(filt).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
+  const todos = c.atletas.filter(filt);
+  const nG = g=>todos.filter(a=>a.gen===g).length;
+  if(provaGen && !nG(provaGen)) provaGen = "";
+  const arr = todos.filter(a=>!provaGen || a.gen===provaGen).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
   const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
   return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Mini Madeira a Correr":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
     <div class="tabs" id="tabs">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Mini Madeira a Correr":""}</button>`).join("")}</div>
+    <div class="chips ein pgen" id="provaGen">${[["","Todos",todos.length],["F","Femininos",nG("F")],["M","Masculinos",nG("M")]].map(([k,l,n])=>
+      `<button class="chip ${provaGen===k?"on":""}" data-g="${k}" ${n||!k?"":"disabled"} aria-pressed="${provaGen===k}">${k?`<span class="gdot" style="background:var(--${k.toLowerCase()})"></span>`:""}${l} <b>${n}</b></button>`).join("")}</div>
     <div class="sec"><div class="teams">
       ${["F","M"].map(g=>`<div class="tcard"><small>Coletiva ${GEN[g].toLowerCase()}</small><b style="color:var(--${g.toLowerCase()})">${c.coletiva[g].pos?c.coletiva[g].pos+".º":"–"}</b><span>${c.coletiva[g].pos?`${c.coletiva[g].pts} pts · ${c.coletiva[g].equipas} equipas`:"sem classificação coletiva"}</span></div>`).join("")}
       <div class="tcard"><small>Pódios de escalão</small><b>${podEsc.length}</b><span>${podEsc.map(p=>esc(p.nome.split(" ")[0])).join(", ")||"—"}</span></div>
@@ -1027,6 +1038,7 @@ function render(){
 document.addEventListener("click", e=>{
   const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; if(ctab==="col") escF = ""; render(); return; }
   const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
+  const pg = e.target.closest("#provaGen .chip"); if(pg && !pg.disabled){ provaGen = pg.dataset.g; render(); }
 });
 // escalões (dentro da classificação geral): clicar filtra; clicar de novo no mesmo volta a mostrar todos
 document.addEventListener("click", e=>{ const b = e.target.closest("#escChips .chip"); if(b){ escF = escF===b.dataset.e ? "" : b.dataset.e; render(); } });

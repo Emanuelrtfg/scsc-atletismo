@@ -433,6 +433,12 @@
     .ath .pt b{font-size:19px}.ath .pt small{font-size:8.5px}
     .ath .rc{gap:3px 10px}.ath .rc span{font-size:11px}
   }
+
+  /* ---- Classificação geral: Madeira a Correr | Mini ---- */
+  .cswitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef1f4;border-radius:14px;padding:5px;margin:18px 22px 0}
+  .cswitch button{border:0;background:none;border-radius:10px;padding:11px 10px;font:inherit;font-size:15px;font-weight:600;color:var(--mut);cursor:pointer}
+  .cswitch button.on{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(15,23,32,.12)}
+  @media (max-width:600px){.cswitch{margin:14px 12px 0}.cswitch button{font-size:13px;padding:10px 6px}}
 </style>
 <link rel="preload" as="image" href="patrocinadores/municipio-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/farmacia-lobosmar.webp"><link rel="preload" as="image" href="patrocinadores/centro-ortopedico-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/madeira-coffee-roasters.webp">
 </head>
@@ -539,6 +545,7 @@ let ctab = "ind";        // separador do destaque: ind | esc | col
 let tab = null;          // id da prova aberta
 let provaGen = "";        // "", "F" ou "M": subdivisão dentro de cada prova
 let gen = "", escF = "";
+let circModo = "mc";      // Classificação geral: "mc" = Madeira a Correr · "mini" = Mini Madeira a Correr
 let pending = null;      // {circ, provas:[]}
 
 function loadLocal(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch{ return null; } }
@@ -993,29 +1000,36 @@ function athRow(r, pos, g){
 const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s? /i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
 // Escalões jovens: não entram na geral do circuito; mostra os lugares dos SCS em cada prova de jovens
 function renderJovens(){
-  const nomeEsc = escNome(escF);
-  let html = `<div class="ghead"><div class="k">Escalões jovens</div><h2>Resultados ${esc(nomeEsc)}</h2>
-    <p>Os escalões jovens não entram na classificação geral do Madeira a Correr. Aqui ficam os lugares dos atletas SCS em cada prova de jovens.</p></div>${ctabsHtml()}<div style="height:12px"></div>`;
+  let html = `${circSwitch()}<div class="ghead"><div class="k">Mini Madeira a Correr</div><h2>Resultados da época</h2>
+    <p>O Mini Madeira a Correr não tem classificação geral. Aqui fica o lugar de cada atleta SCS no seu escalão, em cada prova.</p></div>
+    ${escChipsHtml ? `<div class="chips ein" id="escChips">${escChipsHtml}</div>` : ""}<div style="height:6px"></div>`;
   const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
   for(const g of gens()){
     const by = new Map();
     for(const c of jov) for(const a of c.atletas.filter(x=>x.gen===g && filt(x))){
-      const k = a.nome; if(!by.has(k)) by.set(k, {nome:a.nome, res:[]});
-      by.get(k).res.push({prova:nomeCurto(c.nome), pos:a.posEsc, tot:a.totalEsc});
+      if(!by.has(a.nome)) by.set(a.nome, {nome:a.nome, esc:a.esc, res:[]});
+      by.get(a.nome).res.push({prova:nomeCurto(c.nome), pos:a.posEsc, tot:a.totalEsc});
     }
-    const list = [...by.values()].map(x=>({...x, best:Math.min(...x.res.map(r=>r.pos))}))
-      .sort((a,b)=>a.best-b.best || b.res.length-a.res.length);
+    const list = [...by.values()].map(x=>({...x, best:Math.min(...x.res.map(r=>r.pos||999))}))
+      .sort((a,b)=>ordemEsc(a.esc)-ordemEsc(b.esc) || a.best-b.best || b.res.length-a.res.length);
     html += `<div class="sec"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${list.length} atleta${list.length!==1?"s":""} SCS</span></div></div>`;
-    html += list.length ? `<div class="rows">${list.map(x=>`<div class="row me">${posBox([[x.best,"melhor"]],g)}
-      <div class="who"><div class="n" style="font-size:16px;text-transform:none;font-weight:600">${esc(x.nome)}</div>
-        <div class="races">${x.res.map(r=>`<span class="${r.pos===x.best?"best":""}">${esc(r.prova)} <b>${ord(r.pos,g)}</b> / ${r.tot||"?"}</span>`).join("")}</div></div>
-      <div class="big"><b style="font-size:28px">${x.res.length}</b><small>prova${x.res.length!==1?"s":""}</small></div></div>`).join("")}</div>`
+    html += list.length ? `<div class="rows">${list.map(x=>`<div class="row ath ${g} ${x.best<=3?"p"+x.best:""}">
+        <div class="rk"><b>${ord(x.best,g)}</b><small>melhor</small></div>
+        <div class="nm">${esc(x.nome)}</div>
+        <div class="sb">${esc(escNome(x.esc))} · ${x.res.length} prova${x.res.length!==1?"s":""}</div>
+        <div class="rc">${x.res.map(r=>`<span class="${r.pos===x.best?"bst":""}">${esc(r.prova)} <b>${ord(r.pos,g)}</b>${r.tot?` de ${r.tot}`:""}</span>`).join("")}</div>
+      </div>`).join("")}</div>`
       : `<div class="empty">Sem atletas SCS neste escalão</div>`;
   }
   return html + `<div style="height:14px"></div>`;
 }
 // separadores da classificação geral e, em Individual e Escalões, os botões dos escalões
 let escChipsHtml = "";
+function circSwitch(){
+  return `<div class="cswitch" role="tablist" aria-label="Classificação">${[["mc","Madeira a Correr"],["mini","Mini Madeira a Correr"]].map(([k,l])=>
+    `<button role="tab" class="${circModo===k?"on":""}" data-cm="${k}" aria-selected="${circModo===k}">${l}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", e=>{ const b = e.target.closest("#circBox [data-cm]"); if(b && circModo!==b.dataset.cm){ circModo = b.dataset.cm; escF = ""; render(); } });
 function ctabsHtml(){
   return `<div class="tabs" id="ctabs" style="margin-top:14px">
       ${[["ind","Individual"],["esc","Escalões"],["col","Coletiva"]].map(([k,l])=>`<button class="tab ${ctab===k?"on":""}" data-c="${k}">${l}</button>`).join("")}
@@ -1023,11 +1037,9 @@ function ctabsHtml(){
 }
 function renderCirc(){
   const C = db.circuito;
-  // escalão jovem escolhido (não existe na geral do circuito): mostra o resumo dos jovens
-  if(escF && C && !["F","M"].some(g=>C[g]?.esc?.porEsc?.[escF] || C[g]?.ind?.rows?.some(r=>r.esc===escF))
-     && db.comps.some(c=>c.tipo==="jovem" && c.atletas.some(a=>a.esc===escF))) return renderJovens();
+  if(circModo==="mini") return renderJovens();
   if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
-  let html = `<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
+  let html = `${circSwitch()}<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
     <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver Regulamento 2026/2027</a></p></div>
     ${ctabsHtml()}`;
   for(const g of gens()){
@@ -1112,9 +1124,10 @@ function render(){
   const C = db.circuito;
 
   // escalões (chips): do circuito e das provas
-  const escs = new Set(comps.flatMap(c=>c.atletas.map(a=>a.esc)));
-  for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
+  const escs = new Set(comps.filter(c=>(c.tipo==="jovem")===(circModo==="mini")).flatMap(c=>c.atletas.map(a=>a.esc)));
+  if(circModo==="mc") for(const g of ["F","M"]) for(const k of ["ind","esc"]) for(const r of (C?.[g]?.[k]?.rows||[])) if(r.scsc) escs.add(r.esc);
   const escArr = [...escs].sort((a,b)=>ordemEsc(a)-ordemEsc(b));
+  if(escF && !escArr.includes(escF)) escF = "";
   escChipsHtml = escArr.length>1 ? escArr.map(e=>[e,escNome(e)]).map(([v,l])=>
     `<button class="chip ${v===escF?"on":""}" data-e="${esc(v)}" aria-pressed="${v===escF}">${esc(l)}</button>`).join("") : "";
 

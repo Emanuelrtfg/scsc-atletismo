@@ -1014,7 +1014,7 @@ function renderJovens(){
       .sort((a,b)=>ordemEsc(a.esc)-ordemEsc(b.esc) || a.best-b.best || b.res.length-a.res.length);
     html += `<div class="sec"><div class="sec-h"><h3><span class="gbar" style="background:var(--${g.toLowerCase()})"></span>${GEN[g]}</h3><span>${list.length} atleta${list.length!==1?"s":""} SCS</span></div></div>`;
     html += list.length ? `<div class="rows">${list.map(x=>`<div class="row ath ${g} ${x.best<=3?"p"+x.best:""}">
-        <div class="rk"><b>${ord(x.best,g)}</b><small>melhor</small></div>
+        <div class="rk"><b>${ord(x.best,g)}</b></div>
         <div class="nm">${esc(x.nome)}</div>
         <div class="sb">${esc(escNome(x.esc))} · ${x.res.length} prova${x.res.length!==1?"s":""}</div>
         <div class="rc">${x.res.map(r=>`<span class="${r.pos===x.best?"bst":""}">${esc(r.prova)} <b>${ord(r.pos,g)}</b>${r.tot?` de ${r.tot}`:""}</span>`).join("")}</div>

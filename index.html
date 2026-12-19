@@ -374,6 +374,36 @@
     #provasBox .who .n,#provasBox .who .c,#provasBox .who .meta{padding-right:66px}
     #provasBox .who .c{white-space:nowrap}
   }
+
+  /* ---- Balanço da época (novo) ---- */
+  .dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;padding:16px 22px 22px}
+  .dpod{background:linear-gradient(170deg,#fff,#f4f8f5);border:1px solid var(--line);border-radius:18px;padding:18px 20px 0;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+  .dtop{display:flex;align-items:center;gap:14px}
+  .dtop b{font-size:52px;font-weight:700;line-height:1;letter-spacing:-.02em}
+  .dtop span{font-size:15px;font-weight:600;line-height:1.25}
+  .dtop small{display:block;font-size:11px;font-weight:400;color:var(--mut);margin-top:2px}
+  .podio{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin-top:18px}
+  .dg{flex:0 1 120px;display:flex;flex-direction:column;align-items:center}
+  .dg .md{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;margin-bottom:8px;box-shadow:0 4px 12px rgba(15,23,32,.15);text-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .dg.p1 .md{background:radial-gradient(circle at 35% 30%,#f7e08a,var(--gold));width:52px;height:52px;font-size:20px}
+  .dg.p2 .md{background:radial-gradient(circle at 35% 30%,#eef1f4,var(--silver))}
+  .dg.p3 .md{background:radial-gradient(circle at 35% 30%,#e9b48a,var(--bronze))}
+  .dg .st{width:100%;border-radius:10px 10px 0 0;display:flex;justify-content:center;padding-top:8px;font-size:12px;font-weight:600;color:var(--mut)}
+  .dg.p1 .st{background:linear-gradient(180deg,rgba(212,167,44,.30),rgba(212,167,44,.10))}
+  .dg.p2 .st{background:linear-gradient(180deg,rgba(169,178,189,.40),rgba(169,178,189,.12))}
+  .dg.p3 .st{background:linear-gradient(180deg,rgba(185,115,63,.30),rgba(185,115,63,.10))}
+  .dside{display:flex;flex-direction:column;gap:10px}
+  .dstat{flex:1;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+  .dstat .di{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(47,179,109,.12);color:var(--acc-d)}
+  .dstat b{font-size:26px;font-weight:700;line-height:1;margin-right:6px}
+  .dstat small{font-size:14px;font-weight:600}
+  .dstat span{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}
+  @media (max-width:600px){
+    .dgrid{grid-template-columns:1fr;padding:12px 14px 16px;gap:10px}
+    .dpod{padding:14px 14px 0}.dtop b{font-size:42px}.dtop span{font-size:14px}
+    .podio{margin-top:12px}.dg .md{width:38px;height:38px;font-size:15px}.dg.p1 .md{width:44px;height:44px;font-size:17px}
+    .dstat{padding:10px 12px}.dstat .di{width:36px;height:36px}.dstat b{font-size:22px}.dstat small{font-size:13px}
+  }
 </style>
 <link rel="preload" as="image" href="patrocinadores/municipio-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/farmacia-lobosmar.webp"><link rel="preload" as="image" href="patrocinadores/centro-ortopedico-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/madeira-coffee-roasters.webp">
 </head>
@@ -875,19 +905,25 @@ function renderDash(){
   const pod = [1,2,3].map(p=>parts.filter(a=>a.posEsc===p).length), nPod = pod[0]+pod[1]+pod[2];
   const gs = gen ? [gen] : ["F","M"];
   const colPod = escF ? null : db.comps.flatMap(c=>gs.map(g=>c.coletiva?.[g]?.pos)).filter(p=>p && p<=3).length;
-  const dist = Array.from({length:3}, (_,i)=>parts.filter(a=>a.posEsc===i+1).length), mx = Math.max(1,...dist);
-  const cores = ["var(--gold)","var(--silver)","var(--bronze)"];
-  const kpi = (t,v,sub)=>`<div class="kpi"><small>${t}</small><b>${v}</b>${sub}</div>`;
+  const ico = {
+    trofeu:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>',
+    equipa:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M14.5 15.2a4.5 4.5 0 0 1 6 3.8"/></svg>',
+    corrida:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="14.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6 12l3-3.5 4 1.5 2.5 3H19M11 15l-1.5-3"/></svg>'};
+  const stat = (ic,v,t,sub)=>`<div class="dstat"><span class="di">${ico[ic]}</span><div><b>${v}</b><small>${t}</small>${sub?`<span>${sub}</span>`:""}</div></div>`;
+  // pódio clássico: 2.º à esquerda, 1.º ao centro (mais alto), 3.º à direita
+  const degrau = (p,h)=>`<div class="dg p${p}"><div class="md" title="${p}.º lugar">${pod[p-1]}</div><div class="st" style="height:${h}px"><span>${p}.º</span></div></div>`;
   return `<div class="ghead"><div class="k">Balanço da época</div><h2>Pódios e posições</h2>
-      <p>Resultados dos atletas SCS em todas as provas até agora · ${escF?`<b>${esc(escNome(escF))}</b>`:"todos os escalões"}, ${gen?esc(GEN[gen].toLowerCase()):"femininos e masculinos"}</p></div>
-    <div class="kpis" style="--n:${colPod===null?3:4}">
-      ${kpi("Pódios", nPod, `<div class="pods">${pod.map((n,i)=>`<i style="--c:${cores[i]}" title="${i+1}.º lugar">${n}</i>`).join("")}</div>`)}
-      ${kpi("Vitórias", pod[0], `<span>1.º lugar no escalão</span>`)}
-      ${colPod===null ? "" : kpi("Pódios coletivos", colPod, `<span>por equipas</span>`)}
-      ${kpi("Participações", parts.length, `<span>${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` (${nCorr} corridas)`:""}</span>`)}
-    </div>
-    <div class="dist"><h3>Pódios gerais (em todos os escalões)</h3>
-      <div class="bars">${dist.map((n,i)=>`<div class="bar"><b>${n||""}</b><i style="height:${Math.round(n/mx*100)}%;${i<3&&n?`background:${cores[i]}`:""}"></i><small>${i+1}.º</small></div>`).join("")}</div>
+      <p>Atletas SCS em todas as provas até agora · ${escF?`<b>${esc(escNome(escF))}</b>`:"todos os escalões"}, ${gen?esc(GEN[gen].toLowerCase()):"femininos e masculinos"}</p></div>
+    <div class="dgrid">
+      <div class="dpod">
+        <div class="dtop"><b>${nPod}</b><span>pódio${nPod!==1?"s":""} de escalão<small>contando 1.º, 2.º e 3.º lugares</small></span></div>
+        <div class="podio">${degrau(2,58)}${degrau(1,84)}${degrau(3,40)}</div>
+      </div>
+      <div class="dside">
+        ${stat("trofeu", pod[0], `vitória${pod[0]!==1?"s":""}`, "1.º lugar no escalão")}
+        ${colPod===null ? "" : stat("equipa", colPod, `pódio${colPod!==1?"s":""} coletivo${colPod!==1?"s":""}`, "classificação por equipas")}
+        ${stat("corrida", parts.length, "participações", `${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` · ${nCorr} corridas`:""}`)}
+      </div>
     </div>`;
 }
 

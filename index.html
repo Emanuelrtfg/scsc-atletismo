@@ -439,6 +439,13 @@
   .cswitch button{border:0;background:none;border-radius:10px;padding:11px 10px;font:inherit;font-size:15px;font-weight:600;color:var(--mut);cursor:pointer}
   .cswitch button.on{background:#fff;color:var(--ink);box-shadow:0 2px 10px rgba(15,23,32,.12)}
   @media (max-width:600px){.cswitch{margin:14px 12px 0}.cswitch button{font-size:13px;padding:10px 6px}}
+
+  #circBox .chead{padding-bottom:0}
+  #circBox .chead h2{margin:0}
+  #circBox .cswitch{margin-top:14px}
+  .cinfo{margin:10px 22px 0;font-size:13px;color:var(--mut)}
+  .cinfo .rl{color:var(--acc-d);border-bottom:1px solid currentColor;cursor:pointer;text-decoration:none}
+  @media (max-width:600px){.cinfo{margin:8px 14px 0;font-size:12px}}
 </style>
 <link rel="preload" as="image" href="patrocinadores/municipio-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/farmacia-lobosmar.webp"><link rel="preload" as="image" href="patrocinadores/centro-ortopedico-santa-cruz.webp"><link rel="preload" as="image" href="patrocinadores/madeira-coffee-roasters.webp">
 </head>
@@ -1000,8 +1007,7 @@ function athRow(r, pos, g){
 const nomeCurto = n=>n.replace(/^[IVXLC]+ /,"").replace(/^Grande Prémio d[aeo]s? /i,"GP ").replace(/^Circuito d[aeo]s? /i,"").replace(/^Imaculado Coração de Maria$/i,"I. C. M.");
 // Escalões jovens: não entram na geral do circuito; mostra os lugares dos SCS em cada prova de jovens
 function renderJovens(){
-  let html = `${circSwitch()}<div class="ghead"><div class="k">Mini Madeira a Correr</div><h2>Resultados da época</h2>
-    <p>O Mini Madeira a Correr não tem classificação geral. Aqui fica o lugar de cada atleta SCS no seu escalão, em cada prova.</p></div>
+  let html = `${circHead()}<p class="cinfo">O Mini não tem classificação geral: aqui fica o lugar de cada atleta SCS no seu escalão, em cada prova.</p>
     ${escChipsHtml ? `<div class="chips ein" id="escChips">${escChipsHtml}</div>` : ""}<div style="height:6px"></div>`;
   const jov = db.comps.filter(c=>c.tipo==="jovem").sort((a,b)=>a.data.localeCompare(b.data));
   for(const g of gens()){
@@ -1025,6 +1031,10 @@ function renderJovens(){
 }
 // separadores da classificação geral e, em Individual e Escalões, os botões dos escalões
 let escChipsHtml = "";
+function circHead(){
+  return `<div class="ghead chead"><h2>Classificação geral 2026/2027</h2></div>${circSwitch()}`;
+}
+const dataLonga = d=>String(d||"").replace(/^(\d{1,2})\/(\d{1,2})\/(\d{2})$/,(m,a,b,c)=>`${a.padStart(2,"0")}/${b.padStart(2,"0")}/20${c}`);
 function circSwitch(){
   return `<div class="cswitch" role="tablist" aria-label="Classificação">${[["mc","Madeira a Correr"],["mini","Mini Madeira a Correr"]].map(([k,l])=>
     `<button role="tab" class="${circModo===k?"on":""}" data-cm="${k}" aria-selected="${circModo===k}">${l}</button>`).join("")}</div>`;
@@ -1039,8 +1049,7 @@ function renderCirc(){
   const C = db.circuito;
   if(circModo==="mini") return renderJovens();
   if(!C){ return `<div class="ghead"><h2>Classificação geral</h2><p>Ainda não há classificações gerais. Clica em <b>Importar PDF</b> e larga os PDFs da classificação individual, por escalões e coletiva.</p></div><div style="height:22px"></div>`; }
-  let html = `${circSwitch()}<div class="ghead"><div class="k">Classificação geral</div><h2>${esc(C.nome||"Circuito")}</h2>
-    <p>${C.impresso?`Classificação atualizada a ${esc(C.impresso)} · `:""}contam as 12 melhores pontuações · <a class="rl" id="btnRules">Ver Regulamento 2026/2027</a></p></div>
+  let html = `${circHead()}<p class="cinfo">${C.impresso?`Atualizada a ${esc(dataLonga(C.impresso))} · `:""}<a class="rl" id="btnRules">Ver regulamento</a></p>
     ${ctabsHtml()}`;
   for(const g of gens()){
     const D = C[g]?.[ctab];

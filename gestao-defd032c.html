@@ -306,10 +306,11 @@
     dialog{padding:16px}
   }
   footer .wrap{display:flex;justify-content:space-between;gap:14px 24px;align-items:center;padding-top:22px;padding-bottom:22px;flex-wrap:wrap}
-  .flinks{display:flex;flex-wrap:wrap;gap:10px 22px}
-  .flinks a{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,.85);text-decoration:none;transition:color .15s}
-  .flinks a:hover{color:var(--eyebrow)}
-  @media (max-width:600px){footer .wrap{flex-direction:column;align-items:flex-start}.flinks{flex-direction:column;gap:12px}}
+  .flinks{display:flex;gap:12px}
+  .flinks a{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);transition:transform .18s,background .18s,border-color .18s,box-shadow .18s}
+  .flinks a:hover,.flinks a:focus-visible{transform:translateY(-2px)}
+  .flinks a.ig:hover,.flinks a.ig:focus-visible{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);border-color:transparent;box-shadow:0 6px 18px rgba(214,36,159,.35)}
+  .flinks a.web:hover,.flinks a.web:focus-visible{background:var(--acc);border-color:transparent;box-shadow:0 6px 18px rgba(47,179,109,.35)}
 
   /* diálogos */
   dialog{border:0;border-radius:18px;padding:22px;width:min(660px,94vw);box-shadow:0 30px 80px rgba(0,0,0,.35)}
@@ -355,10 +356,9 @@
 
 <footer><div class="wrap">
   <span>SCS · Sporting Club Santacruzense</span>
-  <nav class="flinks" aria-label="Ligações">
-    <a href="https://www.instagram.com/atletismoscs/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>@atletismoscs</span></a>
-    <a href="https://www.scsantacruzense.pt/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>scsantacruzense.pt</span></a>
-    <a href="https://atletismodamadeira.pt/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 17l10-10M9 7h8v8"/></svg><span>Associação de Atletismo da Madeira</span></a>
+  <nav class="flinks" aria-label="Redes e site do clube">
+    <a class="ig" href="https://www.instagram.com/atletismoscs/" target="_blank" rel="noopener" aria-label="Instagram @atletismoscs" title="Instagram @atletismoscs"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a>
+    <a class="web" href="https://www.scsantacruzense.pt/" target="_blank" rel="noopener" aria-label="Site do Sporting Club Santacruzense" title="scsantacruzense.pt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c-2.6 2.6-3.8 5.6-3.8 9s1.2 6.4 3.8 9M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9"/></svg></a>
   </nav>
 </div></footer>
 

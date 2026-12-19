@@ -919,7 +919,6 @@ function renderDash(){
         <div class="podio">${degrau(2,58)}${degrau(1,84)}${degrau(3,40)}</div>
       </div>
       <div class="dside">
-        ${stat("trofeu", pod[0], `vitória${pod[0]!==1?"s":""}`, "1.º lugar no escalão")}
         ${colPod===null ? "" : stat("equipa", colPod, `pódio${colPod!==1?"s":""} coletivo${colPod!==1?"s":""}`, "classificação por equipas")}
         ${stat("corrida", parts.length, "participações", `${nAtl} atleta${nAtl!==1?"s":""} · ${nProv} prova${nProv!==1?"s":""}${nCorr>nProv?` · ${nCorr} corridas`:""}`)}
       </div>

@@ -73,6 +73,10 @@
   .ein .chip{background:#fff;border-color:var(--line);color:var(--ink);padding:7px 14px;font-size:11px}
   .ein .chip:hover{border-color:#b9c3cc}
   .ein .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .seg{display:inline-flex;margin:12px 22px 0;padding:4px;border-radius:999px;background:#eef1f4;gap:4px}
+  .seg button{border:0;background:none;padding:7px 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:500;color:var(--mut);cursor:pointer;white-space:nowrap}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(15,23,32,.12)}
+  @media (max-width:600px){.seg{margin:10px 12px 0;display:flex}.seg button{flex:1;padding:7px 8px;font-size:12px}}
   .pgen{padding:12px 22px 0!important}
   .pgen .chip b{font-weight:600;opacity:.6;margin-left:2px}
   .pgen .chip:disabled{opacity:.4;cursor:default}
@@ -995,13 +999,20 @@ function renderProvas(comps){
   if(gen || escF){ const v = comps.filter(c=>c.atletas.some(filt)); if(v.length) comps = v; }
   if(!comps.find(c=>c.id===tab)) tab = comps[0].id;
   const c = comps.find(x=>x.id===tab), jov = c.tipo==="jovem";
+  // a mesma prova (mesmo dia e nome) com corrida principal e Mini Madeira a Correr fica num só botão
+  const chave = x=>x.data+"|"+x.nome, grupos = [];
+  for(const x of comps){ const g = grupos.find(g=>chave(g[0])===chave(x)); g ? g.push(x) : grupos.push([x]); }
+  grupos.forEach(g=>g.sort((a,b)=>(a.tipo==="jovem")-(b.tipo==="jovem")));
+  const irmas = grupos.find(g=>g.includes(c));
   const todos = c.atletas.filter(filt);
   const nG = g=>todos.filter(a=>a.gen===g).length;
   if(provaGen && !nG(provaGen)) provaGen = "";
   const arr = todos.filter(a=>!provaGen || a.gen===provaGen).sort((a,b)=> jov ? ordemEsc(a.esc)-ordemEsc(b.esc)||a.posEsc-b.posEsc : a.posGeral-b.posGeral);
   const podEsc = arr.filter(a=>a.posEsc&&a.posEsc<=3).sort((a,b)=>a.posEsc-b.posEsc);
-  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}${jov?" — Mini Madeira a Correr":""}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
-    <div class="tabs" id="tabs">${comps.map(x=>`<button class="tab ${tab===x.id?"on":""}" data-t="${x.id}">${esc(x.nome.replace(/^[IVXLC]+ /,""))}${x.tipo==="jovem"?" · Mini Madeira a Correr":""}</button>`).join("")}</div>
+  return `<div class="ghead"><div class="k">Resultados por prova</div><h2>${esc(c.nome)}</h2><p>${esc(fmtD(c.data))} · ${c.total.F+c.total.M} classificados · ${c.atletas.length} atleta(s) SCS</p></div>
+    <div class="tabs" id="tabs">${grupos.map(gr=>{ const on = gr.includes(c); const alvo = on ? c : (gr.find(x=>x.tipo===c.tipo) || gr[0]);
+      return `<button class="tab ${on?"on":""}" data-t="${alvo.id}">${esc(gr[0].nome.replace(/^[IVXLC]+ /,""))}</button>`; }).join("")}</div>
+    ${irmas.length>1 ? `<div class="seg" id="provaTipo">${irmas.map(x=>`<button class="${x===c?"on":""}" data-t="${x.id}" aria-pressed="${x===c}">${x.tipo==="jovem"?"Mini Madeira a Correr":"Madeira a Correr"}</button>`).join("")}</div>` : ""}
     <div class="chips ein pgen" id="provaGen">${[["","Todos",todos.length],["F","Femininos",nG("F")],["M","Masculinos",nG("M")]].map(([k,l,n])=>
       `<button class="chip ${provaGen===k?"on":""}" data-g="${k}" ${n||!k?"":"disabled"} aria-pressed="${provaGen===k}">${k?`<span class="gdot" style="background:var(--${k.toLowerCase()})"></span>`:""}${l} <b>${n}</b></button>`).join("")}</div>
     <div class="sec"><div class="teams">
@@ -1038,6 +1049,7 @@ function render(){
 document.addEventListener("click", e=>{
   const c = e.target.closest("#ctabs .tab"); if(c){ ctab = c.dataset.c; if(ctab==="col") escF = ""; render(); return; }
   const t = e.target.closest("#tabs .tab"); if(t){ tab = t.dataset.t; render(); }
+  const st = e.target.closest("#provaTipo button"); if(st){ tab = st.dataset.t; render(); }
   const pg = e.target.closest("#provaGen .chip"); if(pg && !pg.disabled){ provaGen = pg.dataset.g; render(); }
 });
 // escalões (dentro da classificação geral): clicar filtra; clicar de novo no mesmo volta a mostrar todos
